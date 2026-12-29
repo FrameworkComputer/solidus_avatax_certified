@@ -7,7 +7,7 @@ module SolidusAvataxCertified
     def initialize(order)
       @order = order
       @ship_address = order.ship_address
-      @origin_address = JSON.parse(::Spree::Avatax::Config.origin)
+      @origin_address = JSON.parse(::Spree::Avatax::Config.origin.presence || '{}')
       @addresses = {}
 
       build_addresses
@@ -19,7 +19,8 @@ module SolidusAvataxCertified
     end
 
     def origin_address
-      # I'm not sure if we want to pass this to the request.
+      return if @origin_address.values.all?(&:blank?)
+
       addresses[:pointOfOrderAcceptance] = {
         line1: @origin_address['line1'],
         line2: @origin_address['line2'],

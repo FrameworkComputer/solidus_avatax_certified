@@ -49,7 +49,6 @@ Naming/VariableNumber:
 
 Rails/Date:
   Exclude:
-    - 'app/models/solidus_avatax_certified/request/*.rb'
     - 'lib/solidus_avatax_certified/testing_support/factories/avalara_factory.rb'
 
 Rails/Delegate:

@@ -63,6 +63,10 @@ module SolidusAvataxCertified
         key.join('-')
       end
 
+      def avatax_discount_total
+        adjustments.select { |adjustment| adjustment.eligible? && !adjustment.tax? && adjustment.amount.negative? }.sum(&:amount).abs.to_d
+      end
+
       def customer_usage_type
         user ? user.avalara_entity_use_code.try(:use_code) : ''
       end

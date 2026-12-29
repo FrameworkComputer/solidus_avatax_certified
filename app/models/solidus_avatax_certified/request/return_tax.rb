@@ -23,7 +23,7 @@ module SolidusAvataxCertified
       protected
 
       def doc_date
-        Date.today.strftime('%F')
+        Date.current.strftime('%F')
       end
 
       def base_tax_hash

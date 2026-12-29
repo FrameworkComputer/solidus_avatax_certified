@@ -31,13 +31,10 @@ module SolidusAvataxCertified
         taxCode: line_item.tax_category.try(:tax_code) || '',
         itemCode: truncate_line(line_item.variant.sku),
         quantity: line_item.quantity,
-        amount: line_item.amount.to_f,
+        amount: line_item.total_before_tax.to_f,
         discounted: discounted?(line_item),
         taxIncluded: tax_included_in_price?(line_item),
-        addresses: {
-          shipFrom: get_stock_location(line_item),
-          shipTo: ship_to
-        }
+        addresses: addresses_from(get_stock_location(line_item))
       }.merge(base_line_hash)
     end
 
@@ -49,7 +46,7 @@ module SolidusAvataxCertified
 
     def shipment_lines_array
       order.shipments.each do |shipment|
-        next unless shipment.tax_category
+        next unless invoiced?(shipment)
 
         lines << shipment_line(shipment)
       end
@@ -63,27 +60,21 @@ module SolidusAvataxCertified
         amount: shipment.total_before_tax.to_f,
         description: 'Shipping Charge',
         taxCode: shipment.shipping_method_tax_code,
-        discounted: !shipment.promo_total.zero?,
+        discounted: false,
         taxIncluded: tax_included_in_price?(shipment),
-        addresses: {
-          shipFrom: shipment.stock_location.to_avatax_hash,
-          shipTo: ship_to
-        }
+        addresses: addresses_from(shipment.stock_location.to_avatax_hash)
       }.merge(base_line_hash)
     end
 
     def refund_lines
-      return lines << refund_line if @refund.reimbursement.nil?
+      return unreimbursed_refund_lines if @refund.reimbursement.nil?
 
-      return_items = @refund.reimbursement.customer_return.return_items
-      inventory_units = ::Spree::InventoryUnit.where(id: return_items.pluck(:inventory_unit_id))
+      return_items = @refund.reimbursement.return_items.includes(inventory_unit: :line_item)
+      items_by_line_item = return_items.group_by { |return_item| return_item.inventory_unit.line_item }
+      shares = split_amount(refunded_amount(return_items), items_by_line_item.values.map { |items| items.sum(&:amount) })
 
-      inventory_units.group_by(&:line_item_id).each_value do |inv_unit|
-        inv_unit_ids = inv_unit.map(&:id)
-        return_items = ::Spree::ReturnItem.where(inventory_unit_id: inv_unit_ids)
-        quantity = inv_unit.uniq.count
-
-        lines << return_item_line(inv_unit.first.line_item, quantity, return_items.sum(:amount))
+      items_by_line_item.zip(shares).each do |(line_item, items), share|
+        lines << return_item_line(line_item, items.count, share)
       end
     end
 
@@ -95,10 +86,7 @@ module SolidusAvataxCertified
         amount: -@refund.amount.to_f,
         description: 'Refund',
         taxIncluded: true,
-        addresses: {
-          shipFrom: default_ship_from,
-          shipTo: ship_to
-        }
+        addresses: addresses_from(default_ship_from)
       }.merge(base_line_hash)
     end
 
@@ -110,10 +98,8 @@ module SolidusAvataxCertified
         itemCode: truncate_line(line_item.variant.sku),
         quantity: quantity,
         amount: -amount.to_f,
-        addresses: {
-          shipFrom: get_stock_location(line_item),
-          shipTo: ship_to
-        }
+        taxIncluded: tax_included_in_price?(line_item),
+        addresses: addresses_from(get_stock_location(line_item))
       }.merge(base_line_hash)
     end
 
@@ -155,10 +141,66 @@ module SolidusAvataxCertified
       order.user.try(:vat_id)
     end
 
-    def discounted?(line_item)
-      line_item.adjustments.promotion.eligible.any? ||
-        order.adjustments.promotion.eligible.any? ||
-        order.adjustments.where('amount < 0').where(source: nil).eligible.any?
+    def addresses_from(ship_from)
+      { shipFrom: ship_from, shipTo: ship_to }.merge(origin)
+    end
+
+    def origin
+      @origin ||= SolidusAvataxCertified::Address.new(order).addresses.slice(:pointOfOrderAcceptance)
+    end
+
+    def unreimbursed_refund_lines
+      weights = refund_weights
+      return lines << refund_line if weights.empty?
+
+      weights.keys.zip(split_amount(@refund.amount, weights.values)).each do |charge, share|
+        lines << charge_refund_line(charge, share) if invoiced?(charge)
+      end
+    end
+
+    def refund_weights
+      item_weights = order.line_items.index_with { |line_item| line_item.total - order_discount_share(line_item) }
+
+      item_weights.merge(order.shipments.index_with(&:total)).select { |_charge, weight| weight.positive? }
+    end
+
+    def order_discount_share(line_item)
+      return 0 if order.item_total_before_tax.zero?
+
+      order.avatax_discount_total * line_item.total_before_tax / order.item_total_before_tax
+    end
+
+    def invoiced?(charge)
+      charge.is_a?(::Spree::LineItem) || charge.tax_category.present?
+    end
+
+    def split_amount(amount, weights)
+      ::Spree::Money.new(amount, currency: order.currency).money.allocate(weights)
+    end
+
+    def charge_refund_line(charge, share)
+      line = charge.is_a?(::Spree::Shipment) ? shipment_line(charge) : return_item_line(charge, 1, share)
+
+      line.merge(amount: -share.to_f, taxIncluded: true)
+    end
+
+    def refunded_amount(return_items)
+      items_total = return_items.sum(&:amount)
+      total = @refund.reimbursement.total
+      return items_total unless total.positive?
+
+      refunded_before = earlier_refunds_total
+      refunded_after = refunded_before + @refund.amount
+
+      (items_total * refunded_after / total).round(2) - (items_total * refunded_before / total).round(2)
+    end
+
+    def earlier_refunds_total
+      @refund.reimbursement.refunds.where(id: ...@refund.id).sum(:amount)
+    end
+
+    def discounted?(_line_item)
+      order.avatax_discount_total.positive?
     end
 
     def tax_included_in_price?(item)

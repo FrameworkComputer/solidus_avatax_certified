@@ -85,7 +85,7 @@ The options are:
 | ------------------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------- |
 | `company_code`, `account`, `license_key`   | The environment variables above  | AvaTax credentials                                                                      |
 | `environment`                              | `AVATAX_ENVIRONMENT`, see above  | `production` calls the live AvaTax API. Any other value calls the sandbox               |
-| `origin`                                   | `'{}'`                           | Your business address, shown in the admin. Must be a JSON string, not a hash            |
+| `origin`                                   | `'{}'`                           | Your business address, sent as the point of order acceptance. A JSON string, not a hash |
 | `tax_calculation`                          | `true`                           | Calculates tax with AvaTax. `false` also stops sending invoices, returns and voids      |
 | `document_commit`                          | `true`                           | Commits invoices and returns to AvaTax. With `false`, tax is still calculated           |
 | `address_validation`                       | `true`                           | Validates the shipping address when an order moves to the delivery step                 |
@@ -98,8 +98,9 @@ The options are:
 | `logger`                                   | `nil`                            | A logger to use instead of `log/avatax.log`                                             |
 | `connection_options`                       | `{ request: { timeout: 1200 } }` | Connection options for the AvaTax client. The timeout is in seconds                     |
 
-AvaTax gets the ship-from address from your stock locations, and `origin` isn't part of the tax
-request. Give every stock location a full address.
+AvaTax gets the ship-from address from your stock locations, so give every stock location a full
+address. Every line also carries `origin` as the point of order acceptance, which can change the tax
+in some US states. Leave `origin` empty to send nothing.
 
 To check the credentials, open **Settings > Taxes > Avalara Settings** in the Solidus admin and
 click **Test Connection**. That page shows the configuration, with the license key masked, but can't
@@ -157,6 +158,14 @@ minute, or as soon as the order changes.
 Open a user in the Solidus admin and select **Avalara Information** to set their entity use code,
 exemption number or VAT identification number. The extension sends them to AvaTax with every order
 the user places.
+
+### Refunds with several reimbursement types
+
+One reimbursement can pay back some items to the card and others as store credit. The extension sends
+AvaTax a return invoice for the card refund and none for the store credit. Solidus doesn't record
+which items a refund covers, so the extension spreads the card refund over all the items of the
+reimbursement. When the items have different tax codes, the returned tax can be wrong. To avoid this,
+create a separate customer return for the items of each type, so each type gets its own reimbursement.
 
 ## Development
 

@@ -37,6 +37,12 @@ describe SolidusAvataxCertified::Address do
       expect(address_lines.origin_address).to be_a(Hash)
       expect(address_lines.origin_address[:line1]).to be_present
     end
+
+    it 'leaves the origin out when it is not configured' do
+      Spree::Avatax::Config.origin = ''
+
+      expect(address_lines.addresses.keys).to eq([:shipTo])
+    end
   end
 
   describe '#order_ship_address' do

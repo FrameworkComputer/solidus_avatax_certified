@@ -8,7 +8,7 @@ module SolidusAvataxCertified
       def initialize(order, opts = {})
         @order = order
         @doc_type = opts[:doc_type]
-        @commit = can_commit?(opts[:commit])
+        @commit = opts[:commit]
         @request = {}
       end
 
@@ -30,10 +30,6 @@ module SolidusAvataxCertified
         }
       end
 
-      def address_lines
-        @address_lines ||= SolidusAvataxCertified::Address.new(order).addresses
-      end
-
       def sales_lines
         @sales_lines ||= SolidusAvataxCertified::Line.new(order, @doc_type).lines
       end
@@ -44,12 +40,6 @@ module SolidusAvataxCertified
 
       def business_id_no
         order.user.try(:vat_id)
-      end
-
-      def can_commit?(commit)
-        return commit unless order.can_commit?
-
-        true
       end
 
       def customer_code
