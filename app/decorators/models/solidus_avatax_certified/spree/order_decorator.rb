@@ -19,7 +19,7 @@ module SolidusAvataxCertified
       end
 
       def cancel_avalara
-        return if avalara_transaction.blank?
+        return if avalara_transaction.blank? || refunds.any?
 
         avalara_transaction.cancel_order
       end

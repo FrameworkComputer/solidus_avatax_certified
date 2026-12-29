@@ -13,6 +13,8 @@ module SolidusAvataxCertified
       end
 
       def avalara_capture_finalize
+        return if payment.order.canceled? && payment.order.avalara_transaction&.voided?
+
         logger.info "Start Spree::Refund#avalara_capture_finalize for order #{payment.order.number}"
 
         begin

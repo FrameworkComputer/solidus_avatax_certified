@@ -95,6 +95,7 @@ describe Spree::Payment, :vcr do
     context 'committed order' do
       subject do
         order.avalara_capture_finalize
+        order.payments.update_all(state: 'void')
         payment.cancel_avalara
       end
 

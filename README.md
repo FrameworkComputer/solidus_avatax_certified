@@ -7,7 +7,9 @@ A [Solidus](https://solidus.io) extension that connects your store to
 
 - calculates sales tax on line items and shipments from the payment step of checkout onwards
 - sends AvaTax an invoice when a payment completes and a return invoice when you refund it
-- voids the AvaTax transaction when an order is canceled or a payment is voided
+- voids the AvaTax transaction when an order without refunds is canceled, or when its last completed
+  payment is voided. When AvaTax can't be reached, voiding raises `SolidusAvataxCertified::RequestError`
+  even if `raise_exceptions` is `false`, so the order isn't canceled
 - validates shipping addresses, by default in the United States and Canada
 
 This is Framework's fork of
@@ -92,7 +94,7 @@ The options are:
 | `address_validation_enabled_countries`     | `['United States', 'Canada']`    | Names of the `Spree::Country` records whose addresses are validated                     |
 | `refuse_checkout_address_validation_error` | `false`                          | Stops checkout when the shipping address fails validation                               |
 | `customer_can_validate`                    | `false`                          | Shows a _Validate Ship Address_ button at checkout. Needs `solidus_frontend`            |
-| `raise_exceptions`                         | `false`                          | Raises `SolidusAvataxCertified::RequestError` on AvaTax errors, as well as logging them |
+| `raise_exceptions`                         | `false`                          | Raises `SolidusAvataxCertified::RequestError` on AvaTax and connection errors, and logs |
 | `log`                                      | `true`                           | Logs requests and responses to `log/avatax.log`, rotated weekly                         |
 | `log_to_stdout`                            | `false`                          | Logs to standard output instead of the file                                             |
 | `logger`                                   | `nil`                            | A logger to use instead of `log/avatax.log`                                             |
@@ -150,8 +152,8 @@ tax code your store uses:
 Once a product's tax category has an _Avalara Transaction Calculator_ rate, the extension calculates
 its tax at checkout with no further setup.
 
-If AvaTax returns an error, the order keeps the tax it already had. The extension asks again after a
-minute, or as soon as the order changes.
+If AvaTax returns an error or can't be reached, the order keeps the tax it already had. The extension
+asks again after a minute, or as soon as the order changes.
 
 ### Tax-exempt and business customers
 

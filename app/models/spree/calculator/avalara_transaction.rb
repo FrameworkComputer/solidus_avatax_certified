@@ -3,6 +3,7 @@
 module Spree
   class Calculator::AvalaraTransaction < Calculator::DefaultTax
     LOOKUP_FAILED = 'Avalara lookup failed'
+    INVOICE_VOIDED = 'Avalara invoice voided'
 
     def self.description
       'Avalara Transaction Calculator'
@@ -30,14 +31,27 @@ module Spree
       0
     end
 
+    def commit_invoice(order)
+      return order.avalara_capture_finalize unless Spree::Avatax::Config.document_commit
+
+      key = invoice_cache_key(order)
+      cached = read_invoice(order, key)
+      return cached if cached.is_a?(Hash)
+
+      post_invoice(order, key)
+    end
+
+    def forget_invoice(order)
+      Rails.cache.write(last_invoice_cache_key(order), INVOICE_VOIDED, expires_in: nil)
+    end
+
     private
 
     def prev_tax_amount(item)
-      if rate.included_in_price
-        item.included_tax_total
-      else
-        item.additional_tax_total
-      end
+      taxes = item.adjustments.select(&:tax?)
+      previous = taxes.select { |tax| tax.source_id == rate.id }
+      previous = taxes.select { |tax| tax.source&.calculator.is_a?(self.class) } if previous.empty?
+      previous.sum(&:amount)
     end
 
     # Tax Adjustments are not created or calculated until on payment page.
@@ -56,14 +70,29 @@ module Spree
 
     def get_avalara_response(order)
       key = cache_key(order)
-      cached = Rails.cache.read(key)
-      return cached unless cached.nil?
 
-      if order.can_commit? && Spree::Avatax::Config.document_commit
-        cache_response(key, order.avalara_capture_finalize)
+      if invoiced?(order)
+        read_invoice(order, key) || post_invoice(order, key)
       else
-        cache_response(key, order.avalara_capture, expires_in: 5.minutes)
+        Rails.cache.read(key) || cache_response(key, order.avalara_capture, expires_in: 5.minutes)
       end
+    end
+
+    def invoiced?(order)
+      order.can_commit? && !order.canceled? && Spree::Avatax::Config.document_commit
+    end
+
+    def read_invoice(order, key)
+      last_key = Rails.cache.read(last_invoice_cache_key(order))
+      return unless last_key.nil? || last_key == key
+
+      Rails.cache.read(key)
+    end
+
+    def post_invoice(order, key)
+      Rails.cache.delete(key)
+      Rails.cache.write(last_invoice_cache_key(order), key, expires_in: nil)
+      cache_response(key, order.avalara_capture_finalize, expires_in: nil)
     end
 
     def cache_response(key, response, **options)
@@ -91,18 +120,38 @@ module Spree
       key
     end
 
+    def cache_key(order)
+      invoiced?(order) ? invoice_cache_key(order) : quote_cache_key(order)
+    end
+
+    def invoice_cache_key(order)
+      short_cache_key(long_cache_key(order))
+    end
+
+    def quote_cache_key(order)
+      shipping_tax_category_ids = order.shipments.map { |shipment| shipment.tax_category&.id }
+      short_cache_key([long_cache_key(order), *customer_cache_keys(order), *shipping_tax_category_ids].join('-'))
+    end
+
+    def customer_cache_keys(order)
+      user = order.user
+      [order.customer_usage_type, user.try(:exemption_number), user.try(:vat_id), order.user_id, order.email]
+    end
+
+    def last_invoice_cache_key(order)
+      "avtx_last_invoice_#{order.number}"
+    end
+
     # long keys blow up in dev with the default ActiveSupport::Cache::FileStore
     # This transparently shrinks 'em
-    def cache_key(order)
-      long_key   = long_cache_key(order)
-      short_key  = Digest::SHA1.hexdigest(long_key)
-      "avtx_v2_#{short_key}"
+    def short_cache_key(long_key)
+      "avtx_v2_#{Digest::SHA1.hexdigest(long_key)}"
     end
 
     def tax_for_item(item, avalara_response)
       return prev_tax_amount(item) unless avalara_response.is_a?(Hash)
       return 0 if avalara_response['totalTax'] == 0.0
-      return 0 if avalara_response['lines'].nil?
+      return prev_tax_amount(item) if avalara_response['lines'].nil?
 
       avalara_response['lines'].each do |line|
         if line['lineNumber'] == "#{item.id}-#{item.avatax_line_code}"

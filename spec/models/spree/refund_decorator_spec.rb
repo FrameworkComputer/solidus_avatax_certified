@@ -23,7 +23,7 @@ describe Spree::Refund, :vcr do
     )
   }
   let(:refund_reason) { create(:refund_reason) }
-  let(:payment) { create(:payment, amount: payment_amount, payment_method: payment_method, order: order) }
+  let(:payment) { create(:payment, amount: payment_amount, payment_method: payment_method, order: order, state: 'completed') }
   let(:payment_method) { create(:credit_card_payment_method) }
   let(:authorization) { generate(:refund_transaction_id) }
   let(:amount_in_cents) { amount * 100 }

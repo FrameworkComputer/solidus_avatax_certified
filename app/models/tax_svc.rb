@@ -51,7 +51,7 @@ class TaxSvc
 
     if response.error?
       logger.error(result, "#{response.description} Error")
-      raise SolidusAvataxCertified::RequestError, result if raise_exceptions?
+      raise SolidusAvataxCertified::RequestError, result.presence || 'AvaTax returned no response' if raise_exceptions?
     end
 
     response

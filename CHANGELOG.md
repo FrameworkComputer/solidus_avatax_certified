@@ -12,6 +12,7 @@
 - Send `origin` to AvaTax with every line, as the point of order acceptance. This can change the tax in some US states
 - Send each line net of its own discounts. Only order-level discounts go in the document discount
 - Clear the AvaTax log with a `DELETE` request instead of a `GET`
+- Return `nil` instead of `{ 'totalTax' => 0.0 }` when AvaTax rejects a return
 
 **Added:**
 
@@ -23,9 +24,19 @@
 - Calculate tax when `document_commit` is `false`
 - Keep an order's previous tax when AvaTax returns an error, and retry after a minute, instead of setting the tax to zero
 - Fix the entity use code admin pages on Solidus 4.8
+- Ask for a new quote when the user's exemption number, entity use code or VAT ID changes
+- Post an invoice once when a payment is captured after checkout, and keep it when the cache store has a default expiry
+- Post the invoice again when an edited order goes back to its earlier content
+- Post the invoice when `document_commit` is turned on while a quote is still cached
+- Keep the invoice when one of several payments is voided, or when a canceled order already has refunds
+- Send a return invoice for a payment voided by canceling an order that already has refunds
 - Split a refund that has no reimbursement over the order's items and shipments, each with its own tax code, instead of sending one line without a code
+- Raise `SolidusAvataxCertified::RequestError` instead of a Faraday error when AvaTax can't be reached to void an invoice, so the order isn't canceled
+- Stop sending a return invoice for refunds made by canceling an order whose invoice was voided
 - Return only the reimbursed items, split the amount between the refunds of a reimbursement, and mark it as tax included when prices include tax
 - Count shipping discounts once, and apply manual discounts on line items
+- Keep only AvaTax's own previous tax when a lookup fails on an item that has other tax rates
+- Keep the previous tax when AvaTax can't be reached, instead of raising a Faraday error
 - Show an error instead of crashing when address validation or the connection test can't reach AvaTax
 - Commit a document only when asked to
 - Date documents in the store's time zone
