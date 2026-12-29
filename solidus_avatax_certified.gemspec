@@ -9,7 +9,7 @@ Gem::Specification.new do |s|
   s.description = 'Solidus extension for Avalara tax calculation.'
   s.authors = ['Allison Reilly', 'Nebulab', 'Framework Computer']
   s.email = ['acreilly3@gmail.com', 'hello@nebulab.com', 'support@frame.work']
-  s.homepage = 'https://github.com/boomerdigital/solidus_avatax_certified'
+  s.homepage = 'https://github.com/FrameworkComputer/solidus_avatax_certified'
 
   s.files = Dir.chdir(__dir__) { `git ls-files -z app config db lib CHANGELOG.md LICENSE README.md`.split("\x0") }
   s.require_path = 'lib'

@@ -21,6 +21,25 @@ RSpec.describe SolidusAvataxCertified::Engine do
     end
   end
 
+  describe '.load_seed' do
+    it 'creates the Avalara entity use codes' do
+      Spree::AvalaraEntityUseCode.delete_all
+
+      expect { described_class.load_seed }
+        .to change(Spree::AvalaraEntityUseCode, :count).by(16)
+        .and output(/Use Codes Seeded/).to_stdout
+    end
+  end
+
+  describe 'code reloading' do
+    it 'replaces the configuration without a constant warning', :aggregate_failures do
+      config = Spree::Avatax::Config
+
+      expect { Spree::Avatax.init }.not_to output.to_stderr
+      expect(Spree::Avatax::Config).not_to equal(config)
+    end
+  end
+
   def callback_count(klass, method)
     klass.state_machine.callbacks.values.flatten.count do |callback|
       callback.instance_variable_get(:@methods)&.include?(method)

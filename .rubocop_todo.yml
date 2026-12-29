@@ -47,6 +47,7 @@ RSpec/ContextWording:
 RSpec/ExampleLength:
   Exclude:
     - 'spec/features/address_validation_spec.rb'
+    - 'spec/lib/solidus_avatax_certified/generators/install_generator_spec.rb'
     - 'spec/models/spree/calculator/avalara_transaction_spec.rb'
     - 'spec/models/tax_svc_spec.rb'
 

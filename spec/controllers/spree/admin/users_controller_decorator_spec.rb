@@ -20,5 +20,10 @@ RSpec.describe Spree::Admin::UsersController do
       subject
       expect(flash[:success]).to eq('Account updated')
     end
+
+    it 'saves the exemption number' do
+      subject
+      expect(user.reload.exemption_number).to eq('FED-EX-12345')
+    end
   end
 end

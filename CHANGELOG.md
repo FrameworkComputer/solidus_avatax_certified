@@ -20,6 +20,10 @@
 - Calculate tax when `document_commit` is `false`
 - Keep an order's previous tax when AvaTax returns an error, and retry after a minute, instead of setting the tax to zero
 - Fix the entity use code admin pages on Solidus 4.8
+- Boot without `solidus_auth_devise`
+- Continue the installation when the app has no storefront JavaScript
+- Create the entity use codes from the `load_seed` line that the installer adds to `db/seeds.rb`
+- Stop the constant warning and the repeated permitted attributes after a code reload
 - Fix the missing translation in the message shown after updating a user's Avalara information
 - Fix the JavaScript error raised when `Spree.routes` isn't defined yet
 - Inherit the migrations from `ActiveRecord::Migration` instead of the deprecated `SolidusSupport::Migration`

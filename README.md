@@ -42,20 +42,11 @@ $ bin/rails generate solidus_avatax_certified:install
 
 Pass `--auto-run-migrations` to run the migrations without the prompt.
 
-The installer stops with `The file … does not appear to exist` if your app has no
-`vendor/assets/javascripts/spree/frontend/all.js`, for example because it doesn't use
-`solidus_frontend`. In that case, add this line to `vendor/assets/javascripts/spree/backend/all.js`:
+If your app has no `vendor/assets/javascripts/spree/frontend/all.js`, for example because it doesn't
+use `solidus_frontend`, the installer skips the storefront JavaScript and continues.
 
-```js
-//= require spree/backend/solidus_avatax_certified
-```
-
-and install the migrations yourself:
-
-```console
-$ bin/rails railties:install:migrations FROM=solidus_avatax_certified
-$ bin/rails db:migrate
-```
+The installer also adds a line to your `db/seeds.rb`, so `bin/rails db:seed` creates the entity use
+codes. It changes no tax categories.
 
 ### 2. Configure the gem
 

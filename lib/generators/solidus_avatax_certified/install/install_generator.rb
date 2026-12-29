@@ -6,8 +6,8 @@ module SolidusAvataxCertified
       class_option :auto_run_migrations, type: :boolean, default: false
 
       def add_javascripts
-        append_file 'vendor/assets/javascripts/spree/frontend/all.js', "//= require spree/frontend/solidus_avatax_certified\n"
-        append_file 'vendor/assets/javascripts/spree/backend/all.js', "//= require spree/backend/solidus_avatax_certified\n"
+        require_javascript 'frontend'
+        require_javascript 'backend'
       end
 
       def add_migrations
@@ -30,6 +30,13 @@ module SolidusAvataxCertified
       end
 
       private
+
+      def require_javascript(side)
+        manifest = "vendor/assets/javascripts/spree/#{side}/all.js"
+        return say_status(:skip, "#{manifest} does not exist", :yellow) unless File.exist?(File.expand_path(manifest, destination_root))
+
+        append_file manifest, "//= require spree/#{side}/solidus_avatax_certified\n"
+      end
 
       def auto_migrate?
         options[:auto_run_migrations] || ENV['AUTO_RUN_MIGRATIONS'].to_s.match?(/true/i) || ENV.key?('CI')
