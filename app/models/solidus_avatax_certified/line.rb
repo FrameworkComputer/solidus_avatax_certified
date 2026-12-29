@@ -83,13 +83,7 @@ module SolidusAvataxCertified
         return_items = ::Spree::ReturnItem.where(inventory_unit_id: inv_unit_ids)
         quantity = inv_unit.uniq.count
 
-        amount = if return_items.first.respond_to?(:amount)
-                   return_items.sum(:amount)
-                 else
-                   return_items.sum(:pre_tax_amount)
-        end
-
-        lines << return_item_line(inv_unit.first.line_item, quantity, amount)
+        lines << return_item_line(inv_unit.first.line_item, quantity, return_items.sum(:amount))
       end
     end
 
