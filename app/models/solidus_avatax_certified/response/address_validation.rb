@@ -28,7 +28,7 @@ module SolidusAvataxCertified
       end
 
       def failed?
-        error? || messages_present? && messages.any? { |m| m['severity'] == 'Error' }
+        error? || (messages_present? && messages.any? { |m| m['severity'] == 'Error' })
       end
 
       def messages_present?
@@ -37,9 +37,9 @@ module SolidusAvataxCertified
 
       def detailed_messages
         if error?
-          result['error']['details'].map { |m| m['description'] }
+          result['error']['details'].pluck('description')
         elsif failed?
-          messages.map { |m| m['details'] }
+          messages.pluck('details')
         else
           []
         end
@@ -47,9 +47,9 @@ module SolidusAvataxCertified
 
       def summary_messages
         if error?
-          result['error']['details'].map { |m| m['message'] }
+          result['error']['details'].pluck('message')
         elsif failed?
-          messages.map { |m| m['summary'] }
+          messages.pluck('summary')
         else
           []
         end

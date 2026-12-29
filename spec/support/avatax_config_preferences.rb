@@ -20,7 +20,7 @@ class MyConfigPreferences
 
       config.address_validation_enabled_countries = ['United States', 'Canada']
 
-      config.origin = "{\"line1\":\"915 S Jackson St\",\"line2\":\"\",\"city\":\"Montgomery\",\"region\":\"AL\",\"postalCode\":\"36104\",\"country\":\"US\"}"
+      config.origin = '{"line1":"915 S Jackson St","line2":"","city":"Montgomery","region":"AL","postalCode":"36104","country":"US"}'
     end
   end
 end

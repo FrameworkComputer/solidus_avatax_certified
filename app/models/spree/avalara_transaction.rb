@@ -12,7 +12,7 @@ module Spree
 
     def commit_avatax(invoice_dt = nil, refund = nil)
       if tax_calculation_enabled?
-        if %w(ReturnInvoice ReturnOrder).include?(invoice_dt)
+        if %w[ReturnInvoice ReturnOrder].include?(invoice_dt)
           post_return_to_avalara(false, invoice_dt, refund)
         else
           post_order_to_avalara(false, invoice_dt)
@@ -25,7 +25,7 @@ module Spree
     def commit_avatax_final(invoice_dt = nil, refund = nil)
       if document_committing_enabled?
         if tax_calculation_enabled?
-          if %w(ReturnInvoice ReturnOrder).include?(invoice_dt)
+          if %w[ReturnInvoice ReturnOrder].include?(invoice_dt)
             post_return_to_avalara(true, invoice_dt, refund)
           else
             post_order_to_avalara(true, invoice_dt)

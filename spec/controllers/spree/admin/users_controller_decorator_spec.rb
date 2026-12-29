@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Spree::Admin::UsersController do
-  let(:user) { FactoryBot.create(:user) }
+  let(:user) { create(:user) }
 
   stub_authorization!
 

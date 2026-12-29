@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe Spree::Admin::AvataxSettingsController, type: :controller do
+describe Spree::Admin::AvataxSettingsController do
   stub_authorization!
 
   describe '/avatax_settings' do
@@ -14,9 +14,9 @@ describe Spree::Admin::AvataxSettingsController, type: :controller do
   describe '/avatax_settings/download_avatax_log' do
     subject { get :download_avatax_log }
 
-    before { File.new("#{Rails.root}/log/avatax.log", 'w') }
+    before { File.new(Rails.root.join('log/avatax.log').to_s, 'w') }
 
-    after { File.delete("#{Rails.root}/log/avatax.log") }
+    after { File.delete(Rails.root.join('log/avatax.log').to_s) }
 
     it { is_expected.to be_successful }
   end
@@ -24,7 +24,7 @@ describe Spree::Admin::AvataxSettingsController, type: :controller do
   describe '/avatax_settings/erase_data' do
     it 'erases the log' do
       Dir.mkdir('log') unless Dir.exist?('log')
-      file = File.open("log/avatax.log", 'w') { |f| f.write('Hyah!') }
+      File.write('log/avatax.log', 'Hyah!')
 
       expect(File.read('log/avatax.log')).to eq('Hyah!')
 

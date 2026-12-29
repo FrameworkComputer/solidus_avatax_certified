@@ -3,7 +3,7 @@
 module Spree
   module Avatax
     def self.init
-      const_set 'Config', Spree::AvataxConfiguration.new
+      const_set :Config, Spree::AvataxConfiguration.new
     end
   end
 end

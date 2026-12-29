@@ -9,7 +9,7 @@ RSpec.describe SolidusAvataxCertified::Request::GetTax, :vcr do
 
   describe '#generate' do
     it 'creates a hash' do
-      expect(subject.generate).to be_kind_of Hash
+      expect(subject.generate).to be_a Hash
     end
 
     it 'Commit has value of false' do

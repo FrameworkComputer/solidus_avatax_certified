@@ -2,21 +2,21 @@
 
 require 'spec_helper'
 
-describe SolidusAvataxCertified::Address, type: :model do
+describe SolidusAvataxCertified::Address do
   let(:order) { build(:order_with_line_items, ship_address: build(:valid_address)) }
+  let(:address_lines) { described_class.new(order) }
 
   before do
     Spree::Avatax::Config.address_validation = true
   end
 
-  let(:address_lines) { SolidusAvataxCertified::Address.new(order) }
-
   describe '#initialize' do
     it 'has order' do
       expect(address_lines.order).to eq(order)
     end
+
     it 'has addresses be a Hash' do
-      expect(address_lines.addresses).to be_kind_of(Hash)
+      expect(address_lines.addresses).to be_a(Hash)
     end
   end
 
@@ -25,6 +25,7 @@ describe SolidusAvataxCertified::Address, type: :model do
       expect(address_lines).to receive(:origin_address)
       address_lines.build_addresses
     end
+
     it 'receives order_ship_address' do
       expect(address_lines).to receive(:order_ship_address)
       address_lines.build_addresses
@@ -33,14 +34,14 @@ describe SolidusAvataxCertified::Address, type: :model do
 
   describe '#origin_address' do
     it 'returns a hash with correct keys' do
-      expect(address_lines.origin_address).to be_kind_of(Hash)
+      expect(address_lines.origin_address).to be_a(Hash)
       expect(address_lines.origin_address[:line1]).to be_present
     end
   end
 
   describe '#order_ship_address' do
     it 'returns a Hash with correct keys' do
-      expect(address_lines.order_ship_address).to be_kind_of(Hash)
+      expect(address_lines.order_ship_address).to be_a(Hash)
       expect(address_lines.order_ship_address[:line1]).to be_present
     end
   end
@@ -50,14 +51,14 @@ describe SolidusAvataxCertified::Address, type: :model do
       address_lines.validate
     end
 
-    it "validates address with success" do
+    it 'validates address with success' do
       expect(subject).to be_success
     end
 
-    it "does not validate when config settings are false" do
+    it 'does not validate when config settings are false' do
       Spree::Avatax::Config.address_validation = false
 
-      expect(subject).to eq("Address validation disabled")
+      expect(subject).to eq('Address validation disabled')
     end
 
     context 'error' do

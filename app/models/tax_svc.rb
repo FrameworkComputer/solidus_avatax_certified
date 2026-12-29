@@ -43,10 +43,10 @@ class TaxSvc
 
   def handle_response(response)
     result = response.result
-    logger.debug(result, response.description + ' Response')
+    logger.debug(result, "#{response.description} Response")
 
     if response.error?
-      logger.error(result, response.description + ' Error')
+      logger.error(result, "#{response.description} Error")
       raise SolidusAvataxCertified::RequestError, result if raise_exceptions?
     end
 

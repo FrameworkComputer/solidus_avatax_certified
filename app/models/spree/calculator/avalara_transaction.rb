@@ -5,7 +5,7 @@ module Spree
     LOOKUP_FAILED = 'Avalara lookup failed'
 
     def self.description
-      "Avalara Transaction Calculator"
+      'Avalara Transaction Calculator'
     end
 
     def compute_order(_order)
@@ -47,7 +47,7 @@ module Spree
       address = order.tax_address
 
       return false unless Spree::Avatax::Config.tax_calculation
-      return false if %w(address cart delivery).include?(order.state)
+      return false if %w[address cart delivery].include?(order.state)
       return false if address.nil?
       return false unless calculable.zone.include?(address)
 

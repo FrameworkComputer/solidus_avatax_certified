@@ -75,7 +75,7 @@ RSpec.describe SolidusAvataxCertified::Response::AddressValidation do
       it '#summary_messages' do
         summaries = response.summary_messages
 
-        expect(summaries).to be_kind_of Array
+        expect(summaries).to be_a Array
         expect(summaries.length).to eq(1)
         expect(summaries.first).to eq('The address value was incomplete.')
       end
@@ -83,7 +83,7 @@ RSpec.describe SolidusAvataxCertified::Response::AddressValidation do
       it '#detailed_messages' do
         details = response.detailed_messages
 
-        expect(details).to be_kind_of Array
+        expect(details).to be_a Array
         expect(details.length).to eq(1)
         expect(details.first).to eq('The address value  was incomplete.  You must provide either a valid postal code, line1 + city + region, or latitude + longitude.  For international transactions outside of US/CA, only a country code is required.')
       end
@@ -115,14 +115,14 @@ RSpec.describe SolidusAvataxCertified::Response::AddressValidation do
       it '#summary_messages' do
         summaries = response.summary_messages
 
-        expect(summaries).to be_kind_of Array
+        expect(summaries).to be_a Array
         expect(summaries.first).to eq('The address is not deliverable.')
       end
 
       it '#detailed_messages' do
         details = response.detailed_messages
 
-        expect(details).to be_kind_of Array
+        expect(details).to be_a Array
         expect(details.first).to eq('The physical location exists but there are no homes on this street. One reason might be railroad tracks or rivers running alongside this street, as they would prevent construction of homes in this location.')
       end
     end

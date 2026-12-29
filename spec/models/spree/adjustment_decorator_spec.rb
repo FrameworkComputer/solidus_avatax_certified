@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe Spree::Adjustment, type: :model do
+describe Spree::Adjustment do
   let(:order) { build(:avalara_order) }
 
   describe '#avatax_cache_key' do

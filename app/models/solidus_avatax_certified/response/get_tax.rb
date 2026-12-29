@@ -3,7 +3,7 @@
 module SolidusAvataxCertified
   module Response
     class GetTax < SolidusAvataxCertified::Response::Base
-      alias :tax_result :result
+      alias_method :tax_result, :result
 
       def description
         'Get Tax'

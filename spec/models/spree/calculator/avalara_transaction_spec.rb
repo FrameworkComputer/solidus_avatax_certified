@@ -15,7 +15,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
     let(:included_in_price) { false }
     let(:tax_category) { Spree::TaxCategory.find_or_create_by(name: 'Clothing', tax_code: 'P0000000') }
     let(:calculator) { Spree::TaxRate.find_by(name: 'Tax').calculator }
-    let!(:order) { create(:avalara_order, line_items_price: 10, shipment_cost: 100, tax_included: included_in_price, line_items_attributes: [{id: 1}]) }
+    let!(:order) { create(:avalara_order, line_items_price: 10, shipment_cost: 100, tax_included: included_in_price, line_items_attributes: [{ id: 1 }]) }
     let(:line_item) { order.line_items.first }
 
     context 'when given an order' do
@@ -24,7 +24,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
       end
 
       it 'raises error' do
-        expect{ calculator.compute(order) }.to raise_error(RuntimeError)
+        expect { calculator.compute(order) }.to raise_error(RuntimeError)
       end
     end
 
@@ -152,7 +152,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
       context 'when the line item is discounted' do
         let!(:promo_adjustment) { create(:adjustment, adjustable: line_item, order: line_item.order, source: promo_action, amount: -2) }
         let(:promo_action) { promo.actions[0] }
-        let(:promo) { create(:promotion, :with_line_item_adjustment, apply_automatically: true, adjustment_rate: 2 ) }
+        let(:promo) { create(:promotion, :with_line_item_adjustment, apply_automatically: true, adjustment_rate: 2) }
 
         before do
           line_item.update!(price: 20)
@@ -179,7 +179,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
     let(:included_in_price) { false }
     let(:tax_category) { Spree::TaxCategory.find_or_create_by(name: 'Clothing', tax_code: 'P0000000') }
     let(:calculator) { Spree::TaxRate.find_by(name: 'Tax').calculator }
-    let!(:order) { create(:avalara_order, line_items_price: 10, shipment_cost: 100, tax_included: included_in_price, shipment_attributes: [{id: 1}]) }
+    let!(:order) { create(:avalara_order, line_items_price: 10, shipment_cost: 100, tax_included: included_in_price, shipment_attributes: [{ id: 1 }]) }
     let(:shipping_rate) { Spree::TaxRate.find_by(name: 'Shipping Tax') }
     let(:shipping_calculator) { described_class.new(calculable: shipping_rate) }
     let(:shipment) { order.shipments.first }

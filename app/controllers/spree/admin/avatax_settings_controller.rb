@@ -8,11 +8,11 @@ module Spree
       def show; end
 
       def download_avatax_log
-        send_file "#{Rails.root}/log/avatax.log"
+        send_file Rails.root.join('log/avatax.log').to_s
       end
 
       def erase_data
-        File.open("log/avatax.log", 'w') {}
+        File.write('log/avatax.log', '')
 
         head :ok
       end

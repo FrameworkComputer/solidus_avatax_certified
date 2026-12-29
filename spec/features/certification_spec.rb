@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe "Certification", :vcr do
+describe 'Certification', :vcr do
   let!(:avalara_order) { create(:avalara_order) }
   let(:unique_ship_address) { create(:address, address1: '3366 Speedway Blvd', city: 'Lincoln', state_name: 'Alabama', zipcode: 35_096) }
   let!(:order) { create(:order_with_line_items, state: 'delivery', user: nil, ship_address: unique_ship_address, email: 'acreilly3@gmail.com') }
@@ -54,7 +54,7 @@ describe "Certification", :vcr do
       it 'commits avatax final' do
         response = order.avalara_transaction.commit_avatax_final('ReturnInvoice', refund)
 
-        expect(response).to be_kind_of(Hash)
+        expect(response).to be_a(Hash)
         expect(response['totalTax']).to be_present
       end
     end

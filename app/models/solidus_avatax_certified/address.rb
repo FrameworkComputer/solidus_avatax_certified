@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-require 'json'
-require 'net/http'
-require 'base64'
-
 module SolidusAvataxCertified
   class Address
     attr_reader :order, :addresses
@@ -40,7 +36,6 @@ module SolidusAvataxCertified
 
     def validate
       return 'Address validation disabled' unless @ship_address.validation_enabled?
-      return @ship_address if @ship_address.nil?
 
       validation_response(@ship_address.to_avatax_hash)
     end

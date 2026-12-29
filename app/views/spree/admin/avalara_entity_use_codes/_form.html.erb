@@ -3,7 +3,7 @@
     <fieldset class="no-border-bottom">
       <% if @avalara_entity_use_code.errors.any? %>
           <div id="error_explanation">
-            <h2><%= pluralize(@use_code.errors.count, "error") %> prohibited this "Use Code" from being saved:</h2>
+            <h2><%= pluralize(@use_code.errors.count, 'error') %> prohibited this "Use Code" from being saved:</h2>
 
             <ul>
               <% @use_code.errors.full_messages.each do |msg| %>

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe Spree::Shipment, type: :model do
+describe Spree::Shipment do
   describe '#avatax_cache_key' do
     it 'responds with a cache key' do
       shipment = build(:shipment, id: 1, cost: 10.0, promo_total: 0.0)
@@ -27,6 +27,7 @@ describe Spree::Shipment, type: :model do
 
       expect(shipment.shipping_method_tax_code).to eq('')
     end
+
     it 'returns tax code' do
       tax_category = build(:tax_category, name: 'Shipping', tax_code: 'FR000000')
       shipping_method = build(:shipping_method, tax_category: tax_category)

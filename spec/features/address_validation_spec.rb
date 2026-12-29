@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-xdescribe 'Address Validation Button in Checkout', :vcr, :js do
+xdescribe 'Address Validation Button in Checkout', :js, :vcr do
   let(:address) { create(:address) }
   let!(:order) { create(:order_with_line_items, state: 'address', ship_address: address) }
   let!(:user) { order.user }
@@ -25,12 +25,12 @@ xdescribe 'Address Validation Button in Checkout', :vcr, :js do
 
     context 'success' do
       it 'validates successfully and populates with validated address' do
-        expect(page).to have_content('Validate Ship Address')
+        expect(page).to have_text('Validate Ship Address')
 
         expect(find("##{address_field}_zipcode").value).to eq('36104')
         click_button 'Validate Ship Address'
         wait_for_ajax
-        expect(find('.address_validator')).to have_content('Address Validation Successful')
+        expect(find('.address_validator')).to have_text('Address Validation Successful')
         expect(find("##{address_field}_zipcode").value).to eq('36104-5732')
       end
     end
@@ -39,14 +39,14 @@ xdescribe 'Address Validation Button in Checkout', :vcr, :js do
       let(:address) { create(:address, zipcode: '36104', address1: '5 t') }
 
       it 'validation fails and flashes error' do
-        expect(page).to have_content('Validate Ship Address')
+        expect(page).to have_text('Validate Ship Address')
         expect(find("##{address_field}_zipcode").value).to eq('36104')
         click_button 'Validate Ship Address'
         wait_for_ajax
         flash = find('.flash.error')
 
         expect(flash).to be_present
-        expect(flash).to have_content('Address Validation Error: The address number is out of range')
+        expect(flash).to have_text('Address Validation Error: The address number is out of range')
         expect(find("##{address_field}_zipcode").value).to eq('36104')
       end
     end
@@ -56,7 +56,7 @@ xdescribe 'Address Validation Button in Checkout', :vcr, :js do
     it 'does not have validate button on address page' do
       Spree::Avatax::Config.customer_can_validate = false
       prep_page
-      expect(page).not_to have_content('Validate Ship Address')
+      expect(page).to have_no_text('Validate Ship Address')
     end
   end
 

@@ -3,6 +3,7 @@
 module SolidusAvataxCertified
   class Line
     attr_reader :order, :lines
+
     include ::Spree::Tax::TaxHelpers
 
     def initialize(order, invoice_type, refund = nil)
@@ -15,7 +16,7 @@ module SolidusAvataxCertified
     end
 
     def build_lines
-      if %w(ReturnInvoice ReturnOrder).include?(@invoice_type)
+      if %w[ReturnInvoice ReturnOrder].include?(@invoice_type)
         refund_lines
       else
         item_lines_array
@@ -28,7 +29,7 @@ module SolidusAvataxCertified
         number: "#{line_item.id}-LI",
         description: line_item.name[0..255],
         taxCode: line_item.tax_category.try(:tax_code) || '',
-        itemCode: truncateLine(line_item.variant.sku),
+        itemCode: truncate_line(line_item.variant.sku),
         quantity: line_item.quantity,
         amount: line_item.amount.to_f,
         discounted: discounted?(line_item),
@@ -57,7 +58,7 @@ module SolidusAvataxCertified
     def shipment_line(shipment)
       {
         number: "#{shipment.id}-FR",
-        itemCode: truncateLine(shipment.shipping_method.name),
+        itemCode: truncate_line(shipment.shipping_method.name),
         quantity: 1,
         amount: shipment.total_before_tax.to_f,
         description: 'Shipping Charge',
@@ -95,7 +96,7 @@ module SolidusAvataxCertified
     def refund_line
       {
         number: "#{@refund.id}-RA",
-        itemCode: truncateLine(@refund.transaction_id) || 'Refund',
+        itemCode: truncate_line(@refund.transaction_id) || 'Refund',
         quantity: 1,
         amount: -@refund.amount.to_f,
         description: 'Refund',
@@ -112,7 +113,7 @@ module SolidusAvataxCertified
         number: "#{line_item.id}-LI",
         description: line_item.name[0..255],
         taxCode: line_item.tax_category.try(:tax_code) || '',
-        itemCode: truncateLine(line_item.variant.sku),
+        itemCode: truncate_line(line_item.variant.sku),
         quantity: quantity,
         amount: -amount.to_f,
         addresses: {
@@ -122,8 +123,8 @@ module SolidusAvataxCertified
       }.merge(base_line_hash)
     end
 
-    def get_stock_location(li)
-      inventory_units = li.inventory_units
+    def get_stock_location(line_item)
+      inventory_units = line_item.inventory_units
 
       return default_ship_from if inventory_units.blank?
 
@@ -140,7 +141,7 @@ module SolidusAvataxCertified
       ::Spree::StockLocation.order_default.first.to_avatax_hash
     end
 
-    def truncateLine(line)
+    def truncate_line(line)
       return if line.nil?
 
       line.truncate(50)

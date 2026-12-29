@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Spree::Admin::AvalaraEntityUseCodesController do
-  let(:avalara_entity_use_code) { FactoryBot.create(:avalara_entity_use_code) }
+  let(:avalara_entity_use_code) { create(:avalara_entity_use_code) }
 
   render_views
 
@@ -46,7 +46,7 @@ RSpec.describe Spree::Admin::AvalaraEntityUseCodesController do
       {
         id: avalara_entity_use_code.to_param,
         avalara_entity_use_code: {
-          use_code: '55',
+          use_code: '55'
         }
       }
     end
@@ -54,7 +54,7 @@ RSpec.describe Spree::Admin::AvalaraEntityUseCodesController do
     it { is_expected.to redirect_to(spree.admin_avalara_entity_use_codes_path) }
 
     it 'updates use_code' do
-      expect{ subject }.to change { avalara_entity_use_code.reload.use_code }.from('A').to('55')
+      expect { subject }.to change { avalara_entity_use_code.reload.use_code }.from('A').to('55')
     end
   end
 end
