@@ -10,7 +10,7 @@ xdescribe 'Checkout', :js, :vcr do
 
   before do
     allow_any_instance_of(Spree::CheckoutController).to receive_messages(current_order: order)
-    allow_any_instance_of(Spree::CheckoutController).to receive_messages(try_spree_current_user: user)
+    allow_any_instance_of(Spree::CheckoutController).to receive_messages(spree_current_user: user)
   end
 
   context 'address' do

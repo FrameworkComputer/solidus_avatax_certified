@@ -13,6 +13,6 @@ window.show_flash = function(type, message) {
     $flashWrapper.empty();
     flash_div = $("<div class='flash " + type + "' />");
     $flashWrapper.prepend(flash_div);
-    return flash_div.html(message).show();
+    return flash_div.text(message).show();
   }
 };

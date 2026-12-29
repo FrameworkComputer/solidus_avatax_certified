@@ -46,12 +46,18 @@ AddressValidator = class AddressValidator {
     $(wrapper + ' input').not('select').each(function() {
       var id, line;
       id = $(this).attr('id');
+      if (!id) {
+        return;
+      }
       line = Spree.lineHash[id.split('_').pop()];
       return address[line] = $(this).val();
     });
     $(wrapper + ' select').each(function() {
       var id, line;
       id = $(this).attr('id');
+      if (!id) {
+        return;
+      }
       line = Spree.lineHash[id.slice(0, -3).split('_').pop()];
       return address[line] = $(this).val();
     });

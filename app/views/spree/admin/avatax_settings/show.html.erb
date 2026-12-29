@@ -11,7 +11,7 @@
   </tr>
   <tr>
     <th><%= t('spree.avatax_license_key') %>:</th>
-    <td><%= Spree::Avatax::Config.license_key %></td>
+    <td><%= masked_license_key %></td>
   </tr>
   <tr>
     <th><%= t('spree.avatax_account') %>:</th>
@@ -91,7 +91,7 @@
         <tr>
           <td>Avatax Log - avatax.log</td>
           <td><%= link_to('Download', { controller: :avatax_settings, action: :download_avatax_log }) %></td>
-          <td><%= link_to('Clear Data', { controller: :avatax_settings, action: :erase_data, remote: true }) %></td>
+          <td><%= link_to('Clear Data', erase_data_admin_avatax_settings_path, remote: true, method: :delete) %></td>
         </tr>
       </table>
     </td>

@@ -102,7 +102,8 @@ AvaTax gets the ship-from address from your stock locations, and `origin` isn't 
 request. Give every stock location a full address.
 
 To check the credentials, open **Settings > Taxes > Avalara Settings** in the Solidus admin and
-click **Test Connection**. That page shows the configuration but can't change it.
+click **Test Connection**. That page shows the configuration, with the license key masked, but can't
+change it.
 
 ### 3. Seed the database
 

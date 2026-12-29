@@ -3,29 +3,28 @@
 module SolidusAvataxCertified
   module ValidatesAddress
     def validate_address
-      mytax = TaxSvc.new
       address = permitted_address_validation_attrs
 
       address['country'] = ::Spree::Country.find_by(id: address['country']).try(:iso)
       address['region'] = ::Spree::State.find_by(id: address['region']).try(:abbr)
 
-      response = mytax.validate_address(address)
-      result = response.result
-
-      if response.failed?
-        result['responseCode'] = 'error'
-        result['errorMessages'] = response.summary_messages
-      end
+      response = TaxSvc.new.validate_address(address)
 
       respond_to do |format|
-        format.json { render json: result }
+        format.json { render json: validation_result(response) }
       end
     end
 
     private
 
+    def validation_result(response)
+      return response.result unless response.failed?
+
+      { 'responseCode' => 'error', 'errorMessages' => response.summary_messages }
+    end
+
     def permitted_address_validation_attrs
-      params['address'].permit(:line1, :line2, :city, :postalCode, :country, :region).to_h
+      params.require(:address).permit(:line1, :line2, :city, :postalCode, :country, :region).to_h
     end
   end
 end

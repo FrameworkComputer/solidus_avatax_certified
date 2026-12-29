@@ -9,6 +9,7 @@
 - Require Ruby 4.0 and Solidus 4.8, and exclude Solidus 5
 - Remove the deprecated `SolidusAvataxCertified::PreferenceSeeder`; use `Spree::Avatax::Config.reset`
 - Rename `SolidusAvataxCertified::Line#truncateLine` to `#truncate_line`
+- Clear the AvaTax log with a `DELETE` request instead of a `GET`
 
 **Added:**
 
@@ -20,9 +21,15 @@
 - Calculate tax when `document_commit` is `false`
 - Keep an order's previous tax when AvaTax returns an error, and retry after a minute, instead of setting the tax to zero
 - Fix the entity use code admin pages on Solidus 4.8
+- Show an error instead of crashing when address validation or the connection test can't reach AvaTax
+- Fix the storefront address step, which called the removed `try_spree_current_user`
+- Fix the _Validate Ship Address_ button in the admin, which had no controller action
 - Boot without `solidus_auth_devise`
 - Continue the installation when the app has no storefront JavaScript
 - Create the entity use codes from the `load_seed` line that the installer adds to `db/seeds.rb`
+- Mask the license key on the settings page
+- Escape the address validation messages in the storefront
+- Filter the entity use codes JSON by `ids` and `q`
 - Stop the constant warning and the repeated permitted attributes after a code reload
 - Fix the missing translation in the message shown after updating a user's Avalara information
 - Fix the JavaScript error raised when `Spree.routes` isn't defined yet

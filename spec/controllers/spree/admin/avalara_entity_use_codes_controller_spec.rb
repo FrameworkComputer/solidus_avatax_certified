@@ -27,6 +27,28 @@ RSpec.describe Spree::Admin::AvalaraEntityUseCodesController do
     end
   end
 
+  describe '#index as JSON' do
+    before { Spree::AvalaraEntityUseCode.delete_all }
+
+    it 'returns the use code with the requested id' do
+      avalara_entity_use_code
+      resale = create(:avalara_entity_use_code, use_code: 'G', use_code_description: 'Resale')
+
+      get :index, params: { ids: resale.id }, format: :json
+
+      expect(response.parsed_body.pluck('use_code')).to eq(['G'])
+    end
+
+    it 'searches the code and the description' do
+      avalara_entity_use_code
+      create(:avalara_entity_use_code, use_code: 'G', use_code_description: 'Resale')
+
+      get :index, params: { q: 'resa' }, format: :json
+
+      expect(response.parsed_body.pluck('use_code')).to eq(['G'])
+    end
+  end
+
   describe '#new' do
     subject { get :new }
 

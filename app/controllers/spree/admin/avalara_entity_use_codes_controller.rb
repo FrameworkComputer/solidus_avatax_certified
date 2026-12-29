@@ -5,6 +5,8 @@ module Spree
     class AvalaraEntityUseCodesController < Spree::Admin::ResourceController
       def index
         @avalara_entity_use_codes = Spree::AvalaraEntityUseCode.all
+        @avalara_entity_use_codes = @avalara_entity_use_codes.where(id: params[:ids]) if params[:ids].present?
+        @avalara_entity_use_codes = @avalara_entity_use_codes.search(params[:q]) if params[:q].present?
 
         respond_to do |format|
           format.html

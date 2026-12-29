@@ -16,7 +16,7 @@ module SolidusAvataxCertified
       end
 
       def messages
-        @messages ||= result['messages']
+        @messages ||= result['messages'] if result.is_a?(Hash)
       end
 
       def success?
@@ -24,7 +24,7 @@ module SolidusAvataxCertified
       end
 
       def error?
-        result['error'].present?
+        !result.is_a?(Hash) || result['error'].present?
       end
 
       def failed?
@@ -37,7 +37,7 @@ module SolidusAvataxCertified
 
       def detailed_messages
         if error?
-          result['error']['details'].pluck('description')
+          error_details.pluck('description')
         elsif failed?
           messages.pluck('details')
         else
@@ -47,12 +47,24 @@ module SolidusAvataxCertified
 
       def summary_messages
         if error?
-          result['error']['details'].pluck('message')
+          error_details.pluck('message')
         elsif failed?
           messages.pluck('summary')
         else
           []
         end
+      end
+
+      private
+
+      def error_details
+        details = result.dig('error', 'details') if result.is_a?(Hash)
+        details.presence || [unavailable_detail]
+      end
+
+      def unavailable_detail
+        message = I18n.t('spree.address_validation_unavailable')
+        { 'message' => message, 'description' => message }
       end
     end
   end
