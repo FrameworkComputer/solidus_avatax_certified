@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-describe SolidusAvataxCertified::AvataxLog, type: :model do
-  let(:logger) { SolidusAvataxCertified::AvataxLog.new('test_file.rb', 'test info') }
+describe SolidusAvataxCertified::AvataxLog do
+  let(:logger) { described_class.new('test_file.rb', 'test info') }
   let(:request_hash) { attributes_for(:request_hash) }
 
   before do
@@ -23,7 +23,7 @@ describe SolidusAvataxCertified::AvataxLog, type: :model do
       Spree::Avatax::Config.log_to_stdout = false
       Spree::Avatax::Config.log = true
 
-      expect{ logger.progname('changed') }.to change(logger, :progname).from('test_file').to('changed')
+      expect { logger.progname('changed') }.to change(logger, :progname).from('test_file').to('changed')
     end
 
     it 'returns nil if logger is not enabled' do
@@ -49,7 +49,7 @@ describe SolidusAvataxCertified::AvataxLog, type: :model do
   describe '#info_and_debug' do
     it 'recieves info and debug messages' do
       expect(logger.logger).to receive(:info).with('[AVATAX] Hyah!')
-      expect(logger.logger).to receive(:debug).with("[AVATAX] [\"Heuh!\"]")
+      expect(logger.logger).to receive(:debug).with('[AVATAX] ["Heuh!"]')
 
       logger.info_and_debug('Hyah!', ['Heuh!'])
     end

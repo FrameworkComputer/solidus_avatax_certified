@@ -1,8 +1,94 @@
 # Change Log
 
-## [Unreleased](https://github.com/boomerdigital/solidus_avatax_certified/tree/HEAD)
+## 6.0.0 (unreleased)
 
-[Full Changelog](https://github.com/boomerdigital/solidus_avatax_certified/compare/v2.1.1...HEAD)
+[Full Changelog](https://github.com/FrameworkComputer/solidus_avatax_certified/compare/beea540...main)
+
+**Breaking changes:**
+
+- Require Ruby 4.0 and Solidus 4.8, and exclude Solidus 5
+- Remove the deprecated `SolidusAvataxCertified::PreferenceSeeder`; use `Spree::Avatax::Config.reset`
+- Rename `SolidusAvataxCertified::Line#truncateLine` to `#truncate_line`
+- Send `origin` to AvaTax with every line, as the point of order acceptance. This can change the tax in some US states
+- Send each line net of its own discounts. Only order-level discounts go in the document discount
+- Clear the AvaTax log with a `DELETE` request instead of a `GET`
+- Return `nil` instead of `{ 'totalTax' => 0.0 }` when AvaTax rejects a return
+
+**Added:**
+
+- Add the `--auto-run-migrations` option to the install generator
+
+**Fixed:**
+
+- Load each decorator once, so payment and order callbacks no longer call AvaTax twice
+- Calculate tax when `document_commit` is `false`
+- Keep an order's previous tax when AvaTax returns an error, and retry after a minute, instead of setting the tax to zero
+- Fix the entity use code admin pages on Solidus 4.8
+- Ask for a new quote when the user's exemption number, entity use code or VAT ID changes
+- Post an invoice once when a payment is captured after checkout, and keep it when the cache store has a default expiry
+- Post the invoice again when an edited order goes back to its earlier content
+- Post the invoice when `document_commit` is turned on while a quote is still cached
+- Keep the invoice when one of several payments is voided, or when a canceled order already has refunds
+- Send a return invoice for a payment voided by canceling an order that already has refunds
+- Split a refund that has no reimbursement over the order's items and shipments, each with its own tax code, instead of sending one line without a code
+- Raise `SolidusAvataxCertified::RequestError` instead of a Faraday error when AvaTax can't be reached to void an invoice, so the order isn't canceled
+- Stop sending a return invoice for refunds made by canceling an order whose invoice was voided
+- Return only the reimbursed items, split the amount between the refunds of a reimbursement, and mark it as tax included when prices include tax
+- Count shipping discounts once, and apply manual discounts on line items
+- Keep only AvaTax's own previous tax when a lookup fails on an item that has other tax rates
+- Keep the previous tax when AvaTax can't be reached, instead of raising a Faraday error
+- Show an error instead of crashing when address validation or the connection test can't reach AvaTax
+- Commit a document only when asked to
+- Date documents in the store's time zone
+- Fix the storefront address step, which called the removed `try_spree_current_user`
+- Fix the _Validate Ship Address_ button in the admin, which had no controller action
+- Boot without `solidus_auth_devise`
+- Continue the installation when the app has no storefront JavaScript
+- Create the entity use codes from the `load_seed` line that the installer adds to `db/seeds.rb`
+- Mask the license key on the settings page
+- Escape the address validation messages in the storefront
+- Filter the entity use codes JSON by `ids` and `q`
+- Accept an empty `origin`
+- Stop the constant warning and the repeated permitted attributes after a code reload
+- Fix the missing translation in the message shown after updating a user's Avalara information
+- Fix the JavaScript error raised when `Spree.routes` isn't defined yet
+- Inherit the migrations from `ActiveRecord::Migration` instead of the deprecated `SolidusSupport::Migration`
+
+**Merged pull requests:**
+
+- Fix the extension on Solidus 4.8 and run the specs on GitHub Actions [\#2](https://github.com/FrameworkComputer/solidus_avatax_certified/pull/2) ([filippoliverani](https://github.com/filippoliverani))
+
+## 5.0.0 (version set on 2026-05-11, never tagged)
+
+[Full Changelog](https://github.com/FrameworkComputer/solidus_avatax_certified/compare/bf63f75...beea540)
+
+**Breaking changes:**
+
+- Require Solidus 4.1 and solidus\_support 0.15
+
+**Fixed:**
+
+- Fix the routes on Rails 8.1
+- Add the entity use code association to `Spree::LegacyUser`
+
+**Merged pull requests:**
+
+- Fix routes and deps for Rails 8.1 compatbility [\#1](https://github.com/FrameworkComputer/solidus_avatax_certified/pull/1) ([filippoliverani](https://github.com/filippoliverani))
+
+## 4.0.0 (version set on 2024-09-11, never tagged)
+
+[Full Changelog](https://github.com/boomerdigital/solidus_avatax_certified/compare/v3.1.0...bf63f75)
+
+**Breaking changes:**
+
+- Require Ruby 3.0 and Solidus 3
+- Replace the `avatax-ruby` gem with `avatax`, Avalara's official SDK
+- Remove the `AVATAX_CLIENT_VERSION` and `AVATAX_HEADERS` constants, and stop sending the `X-Avalara-UID` header
+
+**Added:**
+
+- Support Solidus 4
+- Add the `connection_options` and `logger` settings
 
 **Closed issues:**
 
@@ -26,6 +112,25 @@
 
 **Merged pull requests:**
 
+- Update AvaTax SDK [\#186](https://github.com/boomerdigital/solidus_avatax_certified/pull/186) ([filippoliverani](https://github.com/filippoliverani))
+- Replace Deface Ruby with Deface DSL [\#184](https://github.com/boomerdigital/solidus_avatax_certified/pull/184) ([tmtrademarked](https://github.com/tmtrademarked))
+- Get extension ready for Solidus v4 [\#180](https://github.com/boomerdigital/solidus_avatax_certified/pull/180) ([waiting-for-dev](https://github.com/waiting-for-dev))
+- Remove useless requirements from factories [\#174](https://github.com/boomerdigital/solidus_avatax_certified/pull/174) ([MassimilianoLattanzio](https://github.com/MassimilianoLattanzio))
+- FIx autoloaded constant issue [\#172](https://github.com/boomerdigital/solidus_avatax_certified/pull/172) ([DanielePalombo](https://github.com/DanielePalombo))
+- Fix connection to GitHub over SSH [\#171](https://github.com/boomerdigital/solidus_avatax_certified/pull/171) ([MassimilianoLattanzio](https://github.com/MassimilianoLattanzio))
+- Update configuration to use proc [\#170](https://github.com/boomerdigital/solidus_avatax_certified/pull/170) ([MassimilianoLattanzio](https://github.com/MassimilianoLattanzio))
+- Replace Spree.t method removed in Solidus 3.0 [\#169](https://github.com/boomerdigital/solidus_avatax_certified/pull/169) ([MassimilianoLattanzio](https://github.com/MassimilianoLattanzio))
+- Make default\_environment a class method [\#168](https://github.com/boomerdigital/solidus_avatax_certified/pull/168) ([garciajordy](https://github.com/garciajordy))
+- Gem upgrade [\#165](https://github.com/boomerdigital/solidus_avatax_certified/pull/165) ([acreilly](https://github.com/acreilly))
+- Truncate itemCode [\#151](https://github.com/boomerdigital/solidus_avatax_certified/pull/151) ([acreilly](https://github.com/acreilly))
+- Enable CircleCI [\#149](https://github.com/boomerdigital/solidus_avatax_certified/pull/149) ([aldesantis](https://github.com/aldesantis))
+- Fix broken README link to Avalara Certified Page [\#148](https://github.com/boomerdigital/solidus_avatax_certified/pull/148) ([MFRWDesign](https://github.com/MFRWDesign))
+- Don't redefine admin/users default CRUD routes [\#147](https://github.com/boomerdigital/solidus_avatax_certified/pull/147) ([cedum](https://github.com/cedum))
+- Fix Spree::Entities load [\#145](https://github.com/boomerdigital/solidus_avatax_certified/pull/145) ([DanielePalombo](https://github.com/DanielePalombo))
+- Add Boomer Digital LLC to license [\#144](https://github.com/boomerdigital/solidus_avatax_certified/pull/144) ([aldesantis](https://github.com/aldesantis))
+- Move installation and setup instructions to the readme [\#143](https://github.com/boomerdigital/solidus_avatax_certified/pull/143) ([aldesantis](https://github.com/aldesantis))
+- Use github\_changelog\_generator for changelog [\#142](https://github.com/boomerdigital/solidus_avatax_certified/pull/142) ([aldesantis](https://github.com/aldesantis))
+- Fix usage of raise\_error without an exception class [\#141](https://github.com/boomerdigital/solidus_avatax_certified/pull/141) ([aldesantis](https://github.com/aldesantis))
 - Update VCR cassettes [\#140](https://github.com/boomerdigital/solidus_avatax_certified/pull/140) ([aldesantis](https://github.com/aldesantis))
 - Bump RSpec to 4.0.0.beta2 for Rails 6 support [\#139](https://github.com/boomerdigital/solidus_avatax_certified/pull/139) ([aldesantis](https://github.com/aldesantis))
 - Require deface 1.5 [\#138](https://github.com/boomerdigital/solidus_avatax_certified/pull/138) ([DanielePalombo](https://github.com/DanielePalombo))
@@ -175,4 +280,4 @@
 
 
 
-\* *This Change Log was automatically generated by [github_changelog_generator](https://github.com/skywinder/Github-Changelog-Generator)*
+\* *The entries up to \#140 were automatically generated by [github_changelog_generator](https://github.com/skywinder/Github-Changelog-Generator)*

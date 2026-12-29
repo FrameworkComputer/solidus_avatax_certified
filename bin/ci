@@ -1,0 +1,21 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+ENV['BUNDLE_GEMFILE'] ||= File.expand_path('../Gemfile', __dir__)
+
+require 'bundler/setup'
+require 'active_support'
+require 'active_support/continuous_integration'
+
+Dir.chdir(File.expand_path('..', __dir__))
+
+checks_only = ARGV.delete('--checks')
+abort "bin/ci: unknown arguments #{ARGV.join(' ')}. Use --checks to skip the specs." if ARGV.any?
+
+ActiveSupport::ContinuousIntegration.run do
+  step 'Style: Ruby', 'bundle exec rubocop'
+  step 'Style: ERB', 'bundle exec erb_lint --lint-all'
+  step 'Security: Brakeman', 'bundle exec brakeman --quiet --no-pager --no-summary'
+  step 'Security: Gem audit', 'bundle exec bundler-audit check --update'
+  step 'Tests: Ruby', 'bundle exec rake' unless checks_only
+end

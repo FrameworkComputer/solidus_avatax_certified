@@ -11,7 +11,7 @@
   </tr>
   <tr>
     <th><%= t('spree.avatax_license_key') %>:</th>
-    <td><%= Spree::Avatax::Config.license_key %></td>
+    <td><%= masked_license_key %></td>
   </tr>
   <tr>
     <th><%= t('spree.avatax_account') %>:</th>
@@ -56,7 +56,7 @@
       <% unless address_validated_countries.nil? %>
       <ul style="list-style: inside;">
         <% address_validated_countries.each do |country| %>
-        <li><%= Spree::Country.find_by_name(country) %></li>
+        <li><%= Spree::Country.find_by(name: country) %></li>
         <% end %>
       </ul>
       <% end %>
@@ -67,18 +67,18 @@
     <th><%= t('spree.business_address') %>:</th>
 
     <td><table>
-      <tr><td><%= t('spree.address1') %>: <%= @avatax_origin["line1"]  %> </td></tr>
-      <tr><td><%= t('spree.address2') %>: <%= @avatax_origin["line2"]  %></td></tr>
-      <tr><td><%= t('spree.city') %>: <%= @avatax_origin["city"]  %></td></tr>
-      <tr><td><%= t('spree.state') %>: <%= @avatax_origin["region"]  %></td></tr>
-      <tr><td><%= t('spree.zipcode') %>: <%= @avatax_origin["postalCode"]  %></td></tr>
-      <tr><td><%= t('spree.country_code') %>: <%= @avatax_origin["country"] %></td></tr>
+      <tr><td><%= t('spree.address1') %>: <%= @avatax_origin['line1'] %> </td></tr>
+      <tr><td><%= t('spree.address2') %>: <%= @avatax_origin['line2'] %></td></tr>
+      <tr><td><%= t('spree.city') %>: <%= @avatax_origin['city'] %></td></tr>
+      <tr><td><%= t('spree.state') %>: <%= @avatax_origin['region'] %></td></tr>
+      <tr><td><%= t('spree.zipcode') %>: <%= @avatax_origin['postalCode'] %></td></tr>
+      <tr><td><%= t('spree.country_code') %>: <%= @avatax_origin['country'] %></td></tr>
     </table></td>
   </tr>
   <tr>
     <th>Connection Status</th>
     <td>
-      <%= link_to({:controller => :avatax_settings, :action => :ping_my_service, :remote => true }, {:class => 'btn btn-small'}) do %>
+      <%= link_to({ controller: :avatax_settings, action: :ping_my_service, remote: true }, { class: 'btn btn-small' }) do %>
       <button>Test Connection</button> <% end %>
     </td>
   </tr>
@@ -90,8 +90,8 @@
       <table>
         <tr>
           <td>Avatax Log - avatax.log</td>
-          <td><%= link_to("Download", { controller: :avatax_settings, action: :download_avatax_log }) %></td>
-          <td><%= link_to("Clear Data", { controller: :avatax_settings, action: :erase_data, remote: true }) %></td>
+          <td><%= link_to('Download', { controller: :avatax_settings, action: :download_avatax_log }) %></td>
+          <td><%= link_to('Clear Data', erase_data_admin_avatax_settings_path, remote: true, method: :delete) %></td>
         </tr>
       </table>
     </td>

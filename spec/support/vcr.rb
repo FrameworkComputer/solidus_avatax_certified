@@ -10,7 +10,7 @@ VCR.configure do |config|
   config.configure_rspec_metadata!
   config.default_cassette_options = {
     match_requests_on: [:method],
-    record: :new_episodes,
-    allow_playback_repeats: true,
+    record: ENV.key?('AVATAX_ACCOUNT') ? :new_episodes : :none,
+    allow_playback_repeats: true
   }
 end

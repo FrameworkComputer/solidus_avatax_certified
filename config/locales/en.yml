@@ -34,6 +34,8 @@ en:
     avatax_logging: Avatax Logging
     avatax_address_validation: Avatax Address Validation
     avatax_log: Avatax Log
+    avatax_log_missing: There is no log file to download
+    address_validation_unavailable: The address could not be validated. Please try again later.
     avatax_tax_calculation: Avatax Tax Calculation
     avatax_document_committing: Avatax Document Committing
     save_preferences: Save Preferences

@@ -7,7 +7,7 @@ Spree::Core::Engine.routes.draw do
     resource :avatax_settings, only: %w[show] do
       get :ping_my_service
       get :download_avatax_log
-      get :erase_data
+      delete :erase_data
       get :validate_address
     end
 

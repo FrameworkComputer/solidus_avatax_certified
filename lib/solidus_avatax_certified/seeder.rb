@@ -10,21 +10,21 @@ module SolidusAvataxCertified
         add_tax_category_to_products
         populate_default_stock_location
 
-        puts "***** SOLIDUS AVATAX CERTIFIED *****"
-        puts ""
-        puts "Please remember to:"
-        puts "- Add tax category to all shipping methods that need to be taxed."
+        puts '***** SOLIDUS AVATAX CERTIFIED *****'
+        puts ''
+        puts 'Please remember to:'
+        puts '- Add tax category to all shipping methods that need to be taxed.'
         puts "- Don't assign anything default tax."
-        puts "- Assign proper Tax Category to each product"
-        puts "- Fill in Stock Location Address."
-        puts "- Fill Origin Address in Avatax Settings."
-        puts ""
-        puts "***** SOLIDUS AVATAX CERTIFIED *****"
+        puts '- Assign proper Tax Category to each product'
+        puts '- Fill in Stock Location Address.'
+        puts '- Fill Origin Address in Avatax Settings.'
+        puts ''
+        puts '***** SOLIDUS AVATAX CERTIFIED *****'
       end
 
       def seed_use_codes!
         create_use_codes
-        puts "***** SOLIDUS AVATAX CERTIFIED: Use Codes Seeded"
+        puts '***** SOLIDUS AVATAX CERTIFIED: Use Codes Seeded'
       end
 
       def create_tax
@@ -53,7 +53,7 @@ module SolidusAvataxCertified
           shipping_tax.zone = tax_zone
           shipping_tax.show_rate_in_label = false
         end
-        shipping_tax.update!(amount: BigDecimal('0'), zone: ::Spree::Zone.find_by_name('North America'), show_rate_in_label: false, calculator: ::Spree::Calculator::AvalaraTransaction.create!)
+        shipping_tax.update!(amount: BigDecimal('0'), zone: ::Spree::Zone.find_by(name: 'North America'), show_rate_in_label: false, calculator: ::Spree::Calculator::AvalaraTransaction.create!)
       end
 
       def add_tax_category_to_shipping_methods
@@ -86,31 +86,31 @@ module SolidusAvataxCertified
       end
 
       def create_use_codes
-        unless ::Spree::AvalaraEntityUseCode.count >= 16
-          use_codes.each do |key, value|
-            ::Spree::AvalaraEntityUseCode.find_or_create_by(use_code: key, use_code_description: value)
-          end
+        return if ::Spree::AvalaraEntityUseCode.count >= 16
+
+        use_codes.each do |key, value|
+          ::Spree::AvalaraEntityUseCode.find_or_create_by(use_code: key, use_code_description: value)
         end
       end
 
       def use_codes
         {
-          "A" => "Federal government",
-          "B" => "State government",
-          "C" => "Tribe/Status Indian/Indian Band",
-          "D" => "Foreign diplomat",
-          "E" => "Charitable or benevolent organization",
-          "F" => "Religious or educational organization",
-          "G" => "Resale",
-          "H" => "Commercial agricultural production",
-          "I" => "Industrial production/manufacturer",
-          "J" => "Direct pay permit",
-          "K" => "Direct mail",
-          "L" => "Other",
-          "N" => "Local government",
-          "P" => "Commercial aquaculture (Canada only)",
-          "Q" => "Commercial fishery (Canada only)",
-          "R" => "Non-resident (Canada only)"
+          'A' => 'Federal government',
+          'B' => 'State government',
+          'C' => 'Tribe/Status Indian/Indian Band',
+          'D' => 'Foreign diplomat',
+          'E' => 'Charitable or benevolent organization',
+          'F' => 'Religious or educational organization',
+          'G' => 'Resale',
+          'H' => 'Commercial agricultural production',
+          'I' => 'Industrial production/manufacturer',
+          'J' => 'Direct pay permit',
+          'K' => 'Direct mail',
+          'L' => 'Other',
+          'N' => 'Local government',
+          'P' => 'Commercial aquaculture (Canada only)',
+          'Q' => 'Commercial fishery (Canada only)',
+          'R' => 'Non-resident (Canada only)'
         }
       end
     end

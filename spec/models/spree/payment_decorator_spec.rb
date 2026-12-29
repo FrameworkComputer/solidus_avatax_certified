@@ -6,7 +6,7 @@ describe Spree::Payment, :vcr do
   let(:order) { create(:avalara_order) }
 
   let(:gateway) do
-    gateway = Spree::PaymentMethod::BogusCreditCard.new( active: true, name: 'Bogus gateway')
+    gateway = Spree::PaymentMethod::BogusCreditCard.new(active: true, name: 'Bogus gateway')
     allow(gateway).to receive_messages environment: 'test'
     allow(gateway).to receive_messages source_required: true
     gateway
@@ -24,7 +24,7 @@ describe Spree::Payment, :vcr do
   end
 
   let(:payment) do
-    payment = Spree::Payment.new
+    payment = described_class.new
     payment.source = card
     payment.order = order
     payment.payment_method = gateway
@@ -37,9 +37,9 @@ describe Spree::Payment, :vcr do
 
   let!(:success_response) do
     double('success_response', success?: true,
-                               authorization: '123',
-                               avs_result: { 'code' => 'avs-code' },
-                               cvv_result: { 'code' => 'cvv-code', 'message' => 'CVV Result' })
+      authorization: '123',
+      avs_result: { 'code' => 'avs-code' },
+      cvv_result: { 'code' => 'cvv-code', 'message' => 'CVV Result' })
   end
 
   let(:failed_response) { double('gateway_response', success?: false) }
@@ -95,6 +95,7 @@ describe Spree::Payment, :vcr do
     context 'committed order' do
       subject do
         order.avalara_capture_finalize
+        order.payments.update_all(state: 'void')
         payment.cancel_avalara
       end
 

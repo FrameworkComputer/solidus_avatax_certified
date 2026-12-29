@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-require 'json'
-require 'net/http'
-require 'base64'
-
 module SolidusAvataxCertified
   class Address
     attr_reader :order, :addresses
@@ -11,7 +7,7 @@ module SolidusAvataxCertified
     def initialize(order)
       @order = order
       @ship_address = order.ship_address
-      @origin_address = JSON.parse(::Spree::Avatax::Config.origin)
+      @origin_address = JSON.parse(::Spree::Avatax::Config.origin.presence || '{}')
       @addresses = {}
 
       build_addresses
@@ -23,7 +19,8 @@ module SolidusAvataxCertified
     end
 
     def origin_address
-      # I'm not sure if we want to pass this to the request.
+      return if @origin_address.values.all?(&:blank?)
+
       addresses[:pointOfOrderAcceptance] = {
         line1: @origin_address['line1'],
         line2: @origin_address['line2'],
@@ -40,7 +37,6 @@ module SolidusAvataxCertified
 
     def validate
       return 'Address validation disabled' unless @ship_address.validation_enabled?
-      return @ship_address if @ship_address.nil?
 
       validation_response(@ship_address.to_avatax_hash)
     end

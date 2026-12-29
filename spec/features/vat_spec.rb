@@ -2,16 +2,17 @@
 
 require 'spec_helper'
 
-xdescribe "VAT", :vcr do
+xdescribe 'VAT', :vcr do
   let!(:us) { create(:country, iso: 'US') }
   let!(:it) { create(:country, iso: 'IT') }
   let!(:nl) { create(:country, iso: 'NL') }
   let!(:fr) { create(:country, iso: 'FR') }
   let!(:cr) { create(:country, iso: 'CR') }
+  let(:res) { avalara_order.avalara_capture }
+
   let!(:seller_location) { create(:stock_location, address1: '34 Borgo degli Albizi', city: 'Florence', zipcode: '50122', country: it) }
 
   let(:it_address) { create(:address, address1: '34 Borgo degli Albizi', city: 'Florence', zipcode: '50122', country: it, state: nil, state_name: '') }
-  let(:res) { avalara_order.avalara_capture }
 
   context 'Seller in EU country; Buyer in same EU country' do
     let!(:avalara_order) { create(:avalara_order, tax_included: true, ship_address: it_address, state: 'address') }
@@ -143,7 +144,7 @@ xdescribe "VAT", :vcr do
   end
 
   def set_seller_location
-    Spree::Avatax::Config.origin = "{\"line1\":\"34 Borgo degli Albizi\",\"city\":\"Florence\",\"region\":\"\",\"postalCode\":\"50122\",\"country\":\"IT\"}"
+    Spree::Avatax::Config.origin = '{"line1":"34 Borgo degli Albizi","city":"Florence","region":"","postalCode":"50122","country":"IT"}'
     Spree::StockLocation.update_all(address1: '150 Piccadilly', city: 'Florence', country_id: it.id, state_id: nil)
   end
 

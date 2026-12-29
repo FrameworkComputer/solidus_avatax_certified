@@ -6,7 +6,7 @@
 
 <% content_for :page_actions do %>
     <li>
-      <%= link_to t('spree.new_avalara_entity_use_code'), new_object_url, :class => 'btn btn-primary', :id => 'admin_new_avalara_entity_use_code_link' %>
+      <%= link_to t('spree.new_avalara_entity_use_code'), new_object_url, class: 'btn btn-primary', id: 'admin_new_avalara_entity_use_code_link' %>
     </li>
 <% end %>
 
@@ -14,17 +14,17 @@
   <thead>
   <tr data-hook="admin_sale_events_index_headers">
     <th><%= t('spree.use_code') %></th>
-    <th ><%= t('spree.use_code_description') %></th>
+    <th><%= t('spree.use_code_description') %></th>
     <tH data-hook="admin_sale_events_index_header_actions"></tH>
   </tr>
   </thead>
   <tbody>
-  <% @avalara_entity_use_codes.each do |use_code|%>
+  <% @avalara_entity_use_codes.each do |use_code| %>
       <tr id="<%= dom_id use_code %>" data-hook="admin_sale_events_index_rows">
-        <td><%=link_to use_code.use_code, object_url(use_code) %></td>
-        <td><%=use_code.use_code_description %></td>
+        <td><%= link_to use_code.use_code, object_url(use_code) %></td>
+        <td><%= use_code.use_code_description %></td>
         <td data-hook="admin_avalara_entity_use_codes_index_row_actions">
-          <%= link_to_edit use_code, :class => 'edit' %> &nbsp;
+          <%= link_to_edit use_code, class: 'edit' %> &nbsp;
           <%= link_to_delete use_code %>
         </td>
       </tr>

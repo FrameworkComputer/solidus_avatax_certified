@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe Spree::Address, type: :model do
+describe Spree::Address do
   let(:address) { build(:address) }
 
   describe '#validation_enabled?' do
@@ -34,13 +34,13 @@ describe Spree::Address, type: :model do
 
   describe '#validation_enabled_countries' do
     it 'returns an array' do
-      expect(Spree::Address.validation_enabled_countries).to be_kind_of(Array)
+      expect(described_class.validation_enabled_countries).to be_a(Array)
     end
 
     it 'includes United States' do
       Spree::Avatax::Config.address_validation_enabled_countries = ['United States', 'Canada']
 
-      expect(Spree::Address.validation_enabled_countries).to include('United States')
+      expect(described_class.validation_enabled_countries).to include('United States')
     end
   end
 end

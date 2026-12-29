@@ -3,7 +3,8 @@
 module SolidusAvataxCertified
   module Response
     class Base
-      attr_accessor :result, :faraday
+      attr_accessor :faraday
+      attr_writer :result
 
       def initialize(faraday)
         @faraday = faraday

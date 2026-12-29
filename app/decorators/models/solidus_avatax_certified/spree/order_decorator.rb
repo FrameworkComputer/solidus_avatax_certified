@@ -19,7 +19,7 @@ module SolidusAvataxCertified
       end
 
       def cancel_avalara
-        return nil unless avalara_transaction.present?
+        return if avalara_transaction.blank? || refunds.any?
 
         avalara_transaction.cancel_order
       end
@@ -47,7 +47,7 @@ module SolidusAvataxCertified
         response = avatax_address.validate
 
         return response.result if response.success?
-        return response if !::Spree::Avatax::Config.refuse_checkout_address_validation_error
+        return response unless ::Spree::Avatax::Config.refuse_checkout_address_validation_error
 
         response.summary_messages.each do |msg|
           errors.add(:address_validation_failure, msg)
@@ -61,6 +61,10 @@ module SolidusAvataxCertified
         key << number
         key << promo_total
         key.join('-')
+      end
+
+      def avatax_discount_total
+        adjustments.select { |adjustment| adjustment.eligible? && !adjustment.tax? && adjustment.amount.negative? }.sum(&:amount).abs.to_d
       end
 
       def customer_usage_type

@@ -23,7 +23,7 @@ FactoryBot.define do
     end
 
     before(:create) do |_order, evaluator|
-      if Spree::Country.count == 0
+      if Spree::Country.none?
         create(:country)
       end
       if Spree::Zone.find_by(name: 'GlobalZone').nil?
@@ -54,7 +54,7 @@ FactoryBot.define do
       Spree::OrderUpdater.new(order).send(:update_totals)
     end
 
-    after(:create) do |order, evaluator|
+    after(:create) do |order, _evaluator|
       order.next
     end
 

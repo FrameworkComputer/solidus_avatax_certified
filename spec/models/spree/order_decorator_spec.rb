@@ -9,9 +9,9 @@ describe Spree::Order, :vcr do
 
   it { is_expected.to have_one :avalara_transaction }
 
-  describe "#avalara_tax_enabled?" do
-    it "returns true" do
-      expect(Spree::Order.new.avalara_tax_enabled?).to eq(true)
+  describe '#avalara_tax_enabled?' do
+    it 'returns true' do
+      expect(described_class.new.avalara_tax_enabled?).to be(true)
     end
   end
 
@@ -23,7 +23,7 @@ describe Spree::Order, :vcr do
 
     it 'return a hash with a status of cancelled' do
       expect(subject['status']).to eq('Cancelled')
-      expect(subject).to be_kind_of(Hash)
+      expect(subject).to be_a(Hash)
     end
 
     it 'receives cancel_order when cancel_avalara is called' do
@@ -50,34 +50,36 @@ describe Spree::Order, :vcr do
       it 'raises exception if preference is enabled' do
         Spree::Avatax::Config.raise_exceptions = true
 
-        expect{ subject }.to raise_exception(SolidusAvataxCertified::RequestError)
+        expect { subject }.to raise_exception(SolidusAvataxCertified::RequestError)
       end
     end
   end
 
-  describe "#avalara_capture" do
+  describe '#avalara_capture' do
     subject do
       avalara_order.avalara_capture
     end
 
-    it "responses with Hash object" do
-      expect(subject).to be_kind_of(Hash)
+    it 'responses with Hash object' do
+      expect(subject).to be_a(Hash)
     end
-    it "creates new avalara_transaction" do
-      expect{ subject }.to change{ Spree::AvalaraTransaction.count }.by(1)
+
+    it 'creates new avalara_transaction' do
+      expect { subject }.to change { Spree::AvalaraTransaction.count }.by(1)
     end
+
     it 'has key totalTax' do
       expect(subject['totalTax']).to be_present
     end
   end
 
-  describe "#avalara_capture_finalize" do
+  describe '#avalara_capture_finalize' do
     subject do
       avalara_order.avalara_capture_finalize
     end
 
-    it "responses with Hash object" do
-      expect(subject).to be_kind_of(Hash)
+    it 'responses with Hash object' do
+      expect(subject).to be_a(Hash)
     end
 
     it 'has key totalTax' do
@@ -116,6 +118,7 @@ describe Spree::Order, :vcr do
     it 'responds with user usage type' do
       expect(order.customer_usage_type).to eq('A')
     end
+
     it 'responds with blank string if no user' do
       order.update(user: nil)
       expect(order.customer_usage_type).to eq('')
@@ -143,14 +146,14 @@ describe Spree::Order, :vcr do
         order.ship_address.update(zipcode: nil, city: nil, address1: nil)
         response = order.validate_ship_address
 
-        expect(response).to eq(false)
+        expect(response).to be(false)
       end
 
       it 'raise exceptions if raise_exceptions preference is enabled' do
         Spree::Avatax::Config.raise_exceptions = true
         order.ship_address.update(zipcode: nil, city: nil, address1: nil)
 
-        expect{ order.validate_ship_address }.to raise_exception(SolidusAvataxCertified::RequestError)
+        expect { order.validate_ship_address }.to raise_exception(SolidusAvataxCertified::RequestError)
       end
     end
   end

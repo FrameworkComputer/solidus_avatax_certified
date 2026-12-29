@@ -8,21 +8,14 @@ solidus_branch = ENV.fetch('SOLIDUS_BRANCH', 'main')
 gem 'solidus', github: 'solidusio/solidus', branch: solidus_branch
 gem 'solidus_auth_devise'
 
-# The solidus_frontend gem has been pulled out since v3.2. The 4.8.0 release
-# depends on canonical-rails, which caps actionview below 8.1, so pin the
-# GitHub commit that vendors the canonical tag helper instead.
-if solidus_branch == 'main' || solidus_branch >= 'v3.2'
-  gem 'solidus_frontend', github: 'solidusio/solidus_frontend', ref: '16546d19'
-else
-  gem 'solidus_frontend', github: 'solidusio/solidus', branch: solidus_branch
-end
+gem 'solidus_frontend', '>= 4.9.1'
 
 # Needed to help Bundler figure out how to resolve dependencies,
 # otherwise it takes forever to resolve them.
 # See https://github.com/bundler/bundler/issues/6677
 gem 'rails', ENV.key?('RAILS_VERSION') ? "~> #{ENV['RAILS_VERSION']}.0" : '>0.a'
 
-case ENV['DB']
+case ENV.fetch('DB', nil)
 when 'postgresql'
   gem 'pg'
 when 'mysql'
@@ -30,5 +23,17 @@ when 'mysql'
 else
   gem 'sqlite3'
 end
+
+gem 'brakeman', '~> 8.1.1', require: false
+gem 'bundler-audit', '~> 0.9.3', require: false
+gem 'erb_lint', '~> 0.9.0', require: false
+gem 'rubocop', '~> 1.91.0', require: false
+gem 'rubocop-capybara', '~> 3.1.0', require: false
+gem 'rubocop-factory_bot', '~> 2.28.0', require: false
+gem 'rubocop-performance', '~> 1.26.1', require: false
+gem 'rubocop-rails', '~> 2.38.0', require: false
+gem 'rubocop-rake', '~> 0.7.1', require: false
+gem 'rubocop-rspec', '~> 3.10.0', require: false
+gem 'rubocop-rspec_rails', '~> 2.34.0', require: false
 
 gemspec

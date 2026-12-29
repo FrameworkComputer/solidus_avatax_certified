@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe TaxSvc, :vcr do
-  let(:taxsvc) { TaxSvc.new }
+  let(:taxsvc) { described_class.new }
   let(:request_hash) { build(:request_hash) }
 
   describe '#get_tax' do
@@ -86,7 +86,7 @@ RSpec.describe TaxSvc, :vcr do
       expect(response).to be_failed
       expect(response.validated_address).to be_blank
       expect(response.messages.first).to include(
-        "details" => "Address cannot be geocoded."
+        'details' => 'Address cannot be geocoded.'
       )
     end
   end

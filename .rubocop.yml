@@ -1,1 +1,109 @@
+plugins:
+  - rubocop-capybara
+  - rubocop-factory_bot
+  - rubocop-performance
+  - rubocop-rails
+  - rubocop-rake
+  - rubocop-rspec
+  - rubocop-rspec_rails
+
 inherit_from: .rubocop_todo.yml
+
+inherit_mode:
+  merge:
+    - Exclude
+
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 4.0
+  TargetRailsVersion: 8.1
+  Exclude:
+    - 'bin/rails'
+    - 'coverage/**/*'
+    - 'db/migrate/**/*'
+    - 'memory/**/*'
+    - 'sandbox/**/*'
+    - 'spec/dummy/**/*'
+    - 'vendor/**/*'
+
+Gemspec/DevelopmentDependencies:
+  Enabled: false
+
+Layout/ArgumentAlignment:
+  EnforcedStyle: with_fixed_indentation
+
+Layout/LineLength:
+  Enabled: false
+
+Metrics:
+  Enabled: false
+
+Naming/InclusiveLanguage:
+  Enabled: false
+
+Naming/PredicateMethod:
+  Enabled: false
+
+Naming/VariableNumber:
+  Enabled: false
+
+Rails/Date:
+  Exclude:
+    - 'lib/solidus_avatax_certified/testing_support/factories/avalara_factory.rb'
+
+Rails/Delegate:
+  Exclude:
+    - 'app/models/solidus_avatax_certified/response/address_validation.rb'
+
+Rails/Output:
+  Exclude:
+    - 'lib/solidus_avatax_certified/seeder.rb'
+
+Rails/SkipsModelValidations:
+  Enabled: false
+
+Rails/StrongParametersExpect:
+  Enabled: false
+
+Style/Alias:
+  EnforcedStyle: prefer_alias_method
+
+Style/ArgumentsForwarding:
+  Enabled: false
+
+Style/BlockDelimiters:
+  Enabled: false
+
+Style/Documentation:
+  Enabled: false
+
+Style/DoubleNegation:
+  Enabled: false
+
+Style/IfUnlessModifier:
+  Enabled: false
+
+Style/NumericPredicate:
+  Enabled: false
+
+Style/OptionalBooleanParameter:
+  Exclude:
+    - 'app/models/spree/avalara_transaction.rb'
+
+Style/PercentLiteralDelimiters:
+  PreferredDelimiters:
+    default: '()'
+    '%i': '[]'
+    '%I': '[]'
+    '%r': '{}'
+    '%w': '[]'
+    '%W': '[]'
+
+Style/SymbolArray:
+  Enabled: false
+
+Style/WordArray:
+  Enabled: false
+
+RSpec/DescribeClass:
+  Enabled: false

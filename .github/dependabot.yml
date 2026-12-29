@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: '/'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      linters:
+        patterns:
+          - brakeman
+          - bundler-audit
+          - erb_lint
+          - 'rubocop*'
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - '*'
+    open-pull-requests-limit: 5

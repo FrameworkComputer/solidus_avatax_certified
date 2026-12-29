@@ -24,6 +24,9 @@ class TaxSvc
     log(__method__)
 
     SolidusAvataxCertified::Response::Base.new(client.list_my_subscriptions)
+  rescue Faraday::Error => e
+    logger.error(e, 'Ping Error')
+    SolidusAvataxCertified::Response::Base.new(nil)
   end
 
   def validate_address(address)
@@ -32,7 +35,8 @@ class TaxSvc
     begin
       request = client.resolve_address(address)
     rescue StandardError => e
-      request = { 'error' => { 'message' => e } }
+      logger.error(e, 'Address Validation Error')
+      request = nil
     end
 
     response = SolidusAvataxCertified::Response::AddressValidation.new(request)
@@ -43,11 +47,11 @@ class TaxSvc
 
   def handle_response(response)
     result = response.result
-    logger.debug(result, response.description + ' Response')
+    logger.debug(result, "#{response.description} Response")
 
     if response.error?
-      logger.error(result, response.description + ' Error')
-      raise SolidusAvataxCertified::RequestError, result if raise_exceptions?
+      logger.error(result, "#{response.description} Error")
+      raise SolidusAvataxCertified::RequestError, result.presence || 'AvaTax returned no response' if raise_exceptions?
     end
 
     response

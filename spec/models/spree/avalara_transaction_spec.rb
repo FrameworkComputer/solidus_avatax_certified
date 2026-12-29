@@ -127,7 +127,7 @@ describe Spree::AvalaraTransaction, :vcr do
       context 'error' do
         it 'receives error' do
           order = create(:order)
-          order.avalara_transaction = Spree::AvalaraTransaction.create
+          order.avalara_transaction = described_class.create
           expect(order.avalara_transaction).to receive(:cancel_order_to_avalara).and_return('Error in Tax')
           order.avalara_transaction.cancel_order
         end
@@ -146,7 +146,7 @@ describe Spree::AvalaraTransaction, :vcr do
       end
 
       it 'receives totalTax that is equal to additional_tax_total' do
-        expect(subject).to be_kind_of(Hash)
+        expect(subject).to be_a(Hash)
         expect(subject['totalTax']).to eq(-0.6)
       end
     end
@@ -157,7 +157,7 @@ describe Spree::AvalaraTransaction, :vcr do
       end
 
       it 'commits avatax final' do
-        expect(subject).to be_kind_of(Hash)
+        expect(subject).to be_a(Hash)
         expect(subject['totalTax']).to eq(-0.6)
       end
     end

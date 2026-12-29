@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-xdescribe 'Checkout', :vcr, :js do
+xdescribe 'Checkout', :js, :vcr do
   let(:product) { Spree::Product.first }
   let(:included_in_price) { false }
   let!(:order) { create(:avalara_order, state: 'cart', shipment_cost: 10, tax_included: included_in_price) }
@@ -10,7 +10,7 @@ xdescribe 'Checkout', :vcr, :js do
 
   before do
     allow_any_instance_of(Spree::CheckoutController).to receive_messages(current_order: order)
-    allow_any_instance_of(Spree::CheckoutController).to receive_messages(try_spree_current_user: user)
+    allow_any_instance_of(Spree::CheckoutController).to receive_messages(spree_current_user: user)
   end
 
   context 'address' do
@@ -19,8 +19,8 @@ xdescribe 'Checkout', :vcr, :js do
     end
 
     it 'has no tax adjustments on page' do
-      expect(page).not_to have_content('Tax')
-      expect(page).not_to have_content('Shipping Tax')
+      expect(page).to have_no_text('Tax')
+      expect(page).to have_no_text('Shipping Tax')
     end
   end
 
@@ -30,8 +30,8 @@ xdescribe 'Checkout', :vcr, :js do
     end
 
     it 'has no tax adjustments on page' do
-      expect(page).not_to have_content('Tax')
-      expect(page).not_to have_content('Shipping Tax')
+      expect(page).to have_no_text('Tax')
+      expect(page).to have_no_text('Shipping Tax')
     end
   end
 
@@ -47,9 +47,9 @@ xdescribe 'Checkout', :vcr, :js do
 
       context 'on payment page' do
         it 'has tax and shipping tax adjustments on page' do
-          expect(page).to have_content('Tax')
-          expect(page).to have_content('Shipping Tax')
-          expect(page).to have_content('$0.40', count: 2)
+          expect(page).to have_text('Tax')
+          expect(page).to have_text('Shipping Tax')
+          expect(page).to have_text('$0.40', count: 2)
         end
 
         it 'order line_items and shipments and shipments have an additional_tax_total sum of 0.40' do
@@ -70,9 +70,9 @@ xdescribe 'Checkout', :vcr, :js do
       end
 
       it 'has tax and shipping tax adjustments on page' do
-        expect(page).to have_content('Tax (Included in Price)')
-        expect(page).to have_content('Shipping Tax (Included in Price)')
-        expect(page).to have_content('$0.38', count: 2)
+        expect(page).to have_text('Tax (Included in Price)')
+        expect(page).to have_text('Shipping Tax (Included in Price)')
+        expect(page).to have_text('$0.38', count: 2)
       end
 
       xit 'order line_items and shipments have an included_tax_total sum of 0.38' do
@@ -96,9 +96,9 @@ xdescribe 'Checkout', :vcr, :js do
         end
 
         it 'has adjusted tax amount after promotion applied' do
-          expect(page).to have_content('-$5.00')
+          expect(page).to have_text('-$5.00')
           expect(order.line_items.sum(:additional_tax_total).to_f).to eq(0.2)
-          expect(page).to have_content('$0.2')
+          expect(page).to have_text('$0.2')
         end
       end
     end
@@ -116,9 +116,9 @@ xdescribe 'Checkout', :vcr, :js do
     end
 
     it 'has tax and shipping tax adjustments on page' do
-      expect(page).to have_content('Tax')
-      expect(page).to have_content('Shipping Tax')
-      expect(page).to have_content('$0.40', count: 2)
+      expect(page).to have_text('Tax')
+      expect(page).to have_text('Shipping Tax')
+      expect(page).to have_text('$0.40', count: 2)
     end
 
     it 'order line_items and shipments have an additional_tax_total sum of 0.40' do
@@ -129,13 +129,13 @@ xdescribe 'Checkout', :vcr, :js do
   end
 
   def fill_in_address
-    address = "order_bill_address_attributes"
-    fill_in "#{address}_address1", with: "915 S Jackson St"
-    fill_in "#{address}_city", with: "Montgomery"
-    select "United States of America", from: "#{address}_country_id"
-    select "Alabama", from: "#{address}_state_id"
-    fill_in "#{address}_zipcode", with: "36104"
-    fill_in "#{address}_phone", with: "(555) 555-5555"
+    address = 'order_bill_address_attributes'
+    fill_in "#{address}_address1", with: '915 S Jackson St'
+    fill_in "#{address}_city", with: 'Montgomery'
+    select 'United States of America', from: "#{address}_country_id"
+    select 'Alabama', from: "#{address}_state_id"
+    fill_in "#{address}_zipcode", with: '36104'
+    fill_in "#{address}_phone", with: '(555) 555-5555'
   end
 
   def visit_address

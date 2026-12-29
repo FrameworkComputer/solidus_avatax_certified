@@ -12,7 +12,7 @@ FactoryBot.define do
     end
 
     before(:create) do |shipping_method, evaluator|
-      if Spree::Country.count == 0
+      if Spree::Country.none?
         create(:country)
       end
       shipping_tax_rate = create(:shipping_tax_rate, included_in_price: evaluator.tax_included)

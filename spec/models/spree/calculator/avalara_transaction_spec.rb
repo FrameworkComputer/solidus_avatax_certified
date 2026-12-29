@@ -15,7 +15,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
     let(:included_in_price) { false }
     let(:tax_category) { Spree::TaxCategory.find_or_create_by(name: 'Clothing', tax_code: 'P0000000') }
     let(:calculator) { Spree::TaxRate.find_by(name: 'Tax').calculator }
-    let!(:order) { create(:avalara_order, line_items_price: 10, shipment_cost: 100, tax_included: included_in_price, line_items_attributes: [{id: 1}]) }
+    let!(:order) { create(:avalara_order, line_items_price: 10, shipment_cost: 100, tax_included: included_in_price, line_items_attributes: [{ id: 1 }]) }
     let(:line_item) { order.line_items.first }
 
     context 'when given an order' do
@@ -24,7 +24,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
       end
 
       it 'raises error' do
-        expect{ calculator.compute(order) }.to raise_error(RuntimeError)
+        expect { calculator.compute(order) }.to raise_error(RuntimeError)
       end
     end
 
@@ -37,13 +37,13 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
 
       it 'is equal to the previous included_tax_total is order is at cart' do
         order.state = 'cart'
-        line_item.included_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
         expect(calculator.compute(line_item)).to eq(0.1)
       end
 
       it 'is equal to the previous included_tax_total is order is at address' do
         order.state = 'address'
-        line_item.included_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
         expect(calculator.compute(line_item)).to eq(0.1)
       end
     end
@@ -55,35 +55,35 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
 
       it 'is equal to the previous additional_tax_total if order is at cart' do
         order.state = 'cart'
-        line_item.additional_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
         expect(calculator.compute(line_item)).to eq(0.1)
       end
 
       it 'is equal to the previous additional_tax_total if order is at address' do
         order.state = 'address'
-        line_item.additional_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
         expect(calculator.compute(line_item)).to eq(0.1)
       end
 
       it 'is equal to the previous tax total if preference tax_calculation is false' do
         Spree::Avatax::Config.tax_calculation = false
 
-        line_item.additional_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
         expect(calculator.compute(line_item)).to eq(0.1)
       end
 
       it 'returns the previous tax when the response is a String' do
         allow(calculator).to receive(:get_avalara_response).and_return('Avalara Document Committing Disabled')
-        line_item.additional_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
 
         expect(calculator.compute(line_item)).to eq(0.1)
       end
 
-      it 'returns 0 when the response has no lines' do
+      it 'returns the previous tax when the response has no lines' do
         allow(calculator).to receive(:get_avalara_response).and_return({ 'totalTax' => 1.0 })
-        line_item.additional_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
 
-        expect(calculator.compute(line_item)).to eq(0)
+        expect(calculator.compute(line_item)).to eq(0.1)
       end
 
       it 'calculates tax from the SalesOrder when the order can commit but document committing is disabled' do
@@ -93,7 +93,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
           can_commit?: true,
           avalara_capture: { 'totalTax' => 0.4, 'lines' => [{ 'lineNumber' => "#{line_item.id}-#{line_item.avatax_line_code}", 'taxCalculated' => 0.4 }] }
         )
-        line_item.additional_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
 
         expect(calculator.compute(line_item)).to eq(0.4)
       end
@@ -104,7 +104,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
         allow(line_item.order).to receive(:can_commit?).and_return(true)
         error_response = instance_double(SolidusAvataxCertified::Response::GetTax, error?: true)
         allow(TaxSvc).to receive(:new).and_return(instance_double(TaxSvc, get_tax: error_response))
-        line_item.additional_tax_total = 0.1
+        record_previous_tax(line_item, 0.1)
 
         expect(calculator.compute(line_item)).to eq(0.1)
       end
@@ -152,7 +152,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
       context 'when the line item is discounted' do
         let!(:promo_adjustment) { create(:adjustment, adjustable: line_item, order: line_item.order, source: promo_action, amount: -2) }
         let(:promo_action) { promo.actions[0] }
-        let(:promo) { create(:promotion, :with_line_item_adjustment, apply_automatically: true, adjustment_rate: 2 ) }
+        let(:promo) { create(:promotion, :with_line_item_adjustment, apply_automatically: true, adjustment_rate: 2) }
 
         before do
           line_item.update!(price: 20)
@@ -179,7 +179,7 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
     let(:included_in_price) { false }
     let(:tax_category) { Spree::TaxCategory.find_or_create_by(name: 'Clothing', tax_code: 'P0000000') }
     let(:calculator) { Spree::TaxRate.find_by(name: 'Tax').calculator }
-    let!(:order) { create(:avalara_order, line_items_price: 10, shipment_cost: 100, tax_included: included_in_price, shipment_attributes: [{id: 1}]) }
+    let!(:order) { create(:avalara_order, line_items_price: 10, shipment_cost: 100, tax_included: included_in_price, shipment_attributes: [{ id: 1 }]) }
     let(:shipping_rate) { Spree::TaxRate.find_by(name: 'Shipping Tax') }
     let(:shipping_calculator) { described_class.new(calculable: shipping_rate) }
     let(:shipment) { order.shipments.first }
@@ -206,5 +206,11 @@ RSpec.describe Spree::Calculator::AvalaraTransaction do
         expect(calculate_shipment).to eq(3.85)
       end
     end
+  end
+
+  def record_previous_tax(item, amount)
+    item.adjustments.tax.destroy_all
+    create(:adjustment, order: item.order, adjustable: item, source: calculator.calculable, amount: amount)
+    item.adjustments.reset
   end
 end
