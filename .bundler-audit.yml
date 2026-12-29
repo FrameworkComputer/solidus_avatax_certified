@@ -1,0 +1,19 @@
+# Development-only gems, never installed by host apps. solidus_dev_support caps puma below 7 and,
+# through simplecov-cobertura, simplecov below 1. Remove an entry once the cap that blocks its fix is lifted.
+ignore:
+  - GHSA-2vqw-3mp8-cgmx
+  - GHSA-4v6q-hvv7-49h9
+  - GHSA-7q89-p6pc-544r
+  - GHSA-86xc-wrr9-xmmq
+  - GHSA-9v95-fm6g-2gj5
+  - GHSA-jm4r-w4xx-qxw7
+  - GHSA-m5xw-3hrw-qcmf
+  - GHSA-qpgp-93vx-g8v8
+  - GHSA-r3wq-wqc8-m4pv
+  - GHSA-r885-m39c-939g
+  - GHSA-rf6g-xhmp-gm7v
+  - GHSA-rhp6-mwcq-4p4c
+  - GHSA-v34c-wjr3-v6v9
+  - GHSA-w67v-xw8r-x55m
+  - GHSA-x646-wp7c-h9mg
+  - GHSA-xw3h-pgr9-3vg7

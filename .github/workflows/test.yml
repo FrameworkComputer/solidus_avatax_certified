@@ -9,13 +9,42 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RAILS_VERSION: "8.1"
+      SOLIDUS_BRANCH: v4.8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - run: bin/ci --checks
+
   rspec:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - solidus-branch: v4.8
+            ruby-version: "4.0"
+          - solidus-branch: main
+            ruby-version: "4.1"
     steps:
-      - uses: solidusio/test-solidus-extension@435ede6aecf3adbe1cc5093a57f1d91c022c8b62 # main, 2026-09-17
+      - uses: solidusio/test-solidus-extension@786ace121ea9418d9f1bfc532021c7671ec75ab2 # main, 2026-12-01
         with:
           database: sqlite
           rails-version: "8.1"
-          ruby-version: "4.0"
-          solidus-branch: v4.8
+          ruby-version: ${{ matrix.ruby-version }}
+          solidus-branch: ${{ matrix.solidus-branch }}
