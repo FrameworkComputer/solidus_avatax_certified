@@ -1,12 +1,12 @@
 <% success = flash.discard(:success)
 if success %>
   <script>
-    show_flash('success', "<%= success %>")
+    show_flash('success', <%= raw success.to_json %>)
   </script>
 <% end %>
 <% error = flash.discard(:error)
 if error %>
   <script>
-    show_flash('error', "<%= error %>")
+    show_flash('error', <%= raw error.to_json %>)
   </script>
 <% end %>
